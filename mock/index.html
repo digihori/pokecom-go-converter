@@ -1,0 +1,72 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pokecom GO Converter • 画面モック</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#182f36;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;--green:#006e60}header{background:white;border-bottom:1px solid #dce4e4}main,nav,footer{width:min(1120px,92%);margin:auto}nav,.row,.flex,footer{display:flex;align-items:center;gap:10px}nav,.row,footer{justify-content:space-between}nav{height:76px}strong{font-size:21px;letter-spacing:-.6px}strong span,b,button{color:var(--green)}small,footer,.muted{font-size:12px;color:#60737a}small{background:#edf2f1;padding:3px 9px;border-radius:5px;letter-spacing:1px}button,input,select,textarea{font:inherit;color:inherit}button,select,input{border:1px solid #cfdbdb;border-radius:8px;background:white;padding:9px 14px;min-height:42px}button,select{cursor:pointer;font-weight:600}button:hover{filter:brightness(.95)}button:focus-visible{outline:3px solid #e19944}button{color:var(--green)}.seg{display:flex;padding:4px;background:#e3ebea;border-radius:11px}.seg button{background:transparent;border:none;color:#51676b;flex:1;white-space:nowrap;padding:8px 24px}.seg .on{background:white;color:var(--green);box-shadow:0 1px 4px #16393c20}.top{margin:34px 0 23px}.top .seg .on,.primary{background:var(--green);color:white}.top button{font-size:16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}section{background:white;border:1px solid #dce4e4;border-radius:16px;box-shadow:0 3px 8px #21343706;padding:24px;min-width:0}h2{font-size:18px;margin:0;display:flex;align-items:center;gap:10px}h2 i{font:600 13px monospace;background:#e4f4f0;color:var(--green);padding:5px;border-radius:6px}.deck{background:#122c34;color:white;padding:20px;border-radius:12px;margin:20px 0 12px}.deck .muted{color:#aec4c7}.tape{width:86px;flex:none}.file{font:bold 17px monospace;overflow-wrap:anywhere;margin-bottom:6px}canvas{display:block;width:100%;height:124px;margin:14px 0 0;cursor:crosshair}.ticks{display:flex;justify-content:space-between;font:11px monospace;color:#a9bec2}.player{margin-top:18px;border-top:1px solid #ffffff26;padding-top:15px;font:14px monospace}.player button{background:#78e5cb;color:#122c34;border:0;border-radius:50%;width:42px}.player input{width:0;flex:1;padding:0;accent-color:#78e5cb}.info{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0 20px;gap:8px}.info div+div{padding-left:16px;border-left:1px solid #dee6e6}.info b{display:block;color:inherit;font-size:15px}.primary{border:none;width:100%;font-size:16px;min-height:48px}.tag{background:#e5f5ef;border-radius:20px;padding:5px 12px;color:var(--green);font-weight:600;font-size:13px}.editor{border:1px solid #dae3e4;border-radius:10px;overflow:hidden;margin:20px 0 14px}.bar{padding:7px 14px;background:#f4f7f7;border-bottom:1px solid #dde6e6;font:600 14px monospace}.plain{padding:4px;background:none;border:none;min-height:30px;font:600 13px sans-serif}textarea{display:block;resize:vertical;min-height:240px;width:100%;border:none;padding:15px 17px;font:15px/1.75 Menlo,monospace;color:#193c46;white-space:pre;overflow:auto}.actions button{flex:1}details{margin:16px 0;color:#53696e}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;font:13px/1.7 monospace}footer{margin:22px auto}.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.settings *{min-width:0}label input,label select{display:block;width:100%;margin-top:4px}dialog{width:min(420px,90%);border:0;border-radius:16px;padding:26px;color:inherit}dialog::backdrop{background:#1236}progress{accent-color:var(--green);width:100%}.bad{background:#fff0de;color:#a04515}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.top{flex-wrap:wrap;gap:12px;margin:18px 0}.top>.flex,.top>.seg{width:100%}.top .flex>*{flex:1}.top .seg button{padding:8px 10px}section{padding:16px}strong{font-size:16px}nav{height:62px}nav .flex{gap:5px}nav svg{width:29px}small{display:none}nav button{font-size:12px;padding:5px}.deck{padding:14px}.tape{width:65px}.info b{font-size:13px}.info div+div{padding-left:8px}textarea{font-size:13px}footer{flex-wrap:wrap}.grid{gap:14px}h2{font-size:16px}.file{font-size:15px}}
+</style>
+<header><nav><div class="flex"><svg viewBox="0 0 40 36" width="39"><rect y="1" width="40" height="34" rx="9" fill="#006c60"/><path d="M7 18h4l2-7 4 15 4-19 4 21 3-14 2 4h4" fill="none" stroke="white" stroke-linejoin="round" stroke-width="2.3"/></svg><strong>Pokecom GO <span>Converter</span></strong><small>MOCK</small></div><button onclick="help.showModal()">？ 使い方</button></nav></header>
+<main><div class="row top"><div class="seg" id="mode"></div><div class="flex"><div class="seg" id="vendor"></div><select aria-label="機種" id="model"></select></div></div>
+<div class="grid"><section id="left"></section><section id="right"></section></div></main>
+<footer><span>画面モック ・ 変換、再生、保存はシミュレーションです</span><button class="plain" onclick="resetDemo()">↻ 初期状態に戻す</button></footer>
+<dialog id="help"><h2>画面の試し方</h2><p>上部で作成・解析とメーカーを切り替えます。SHARP を選ぶとマシン語の例を確認できます。</p><p>「録音を選ぶ」で長時間録音や破損の例を選び、解析中の中止や再試行をお試しください。音声は流れません。</p><button class="primary" onclick="help.close()">閉じる</button></dialog>
+<dialog id="msg"><p id="note"></p><button class="primary" onclick="msg.close()">閉じる</button></dialog>
+<template id="cassette">
+<svg viewBox="0 0 144 92" class="tape" aria-hidden="true">
+<defs><g id="wheel"><circle r="10" fill="#192b33"/><circle r="7" fill="none" stroke="#eff1dc" stroke-width="3" stroke-dasharray="4 3.33"/></g></defs>
+<rect x="1" y="1" width="142" height="90" rx="7" fill="#101c23" stroke="#72838c"/>
+<rect x="8" y="8" width="128" height="60" rx="4" fill="#f3ecd7"/>
+<path d="M8 28H136V62H8Z" fill="#27b39b"/><path d="M8 53H136V58H8Z" fill="#ffd362"/><path d="M8 58H136V63H8Z" fill="#f17d50"/>
+<text id="tapeName" x="15" y="22" font-size="11" font-weight="bold" font-family="monospace"></text><path d="M83 17h45m-45 4h45" stroke="#38494d"/>
+<rect x="24" y="30" width="96" height="27" rx="13" fill="#24333a"/>
+<use href="#wheel" x="40" y="43.5"/><use href="#wheel" x="104" y="43.5"/>
+<rect x="55" y="38" width="34" height="11" rx="3" fill="#a6b3b2"/><path d="M63 38v11m18 0V38" stroke="#514538" stroke-width="10"/>
+<path d="M21 90l6-17h90l6 17" stroke="#62727b" fill="#2f4149"/><g fill="#0e171c"><circle cx="39" cy="83" r="4"/><circle cx="105" cy="83" r="4"/><circle cx="56" cy="81" r="3"/><circle cx="88" cy="81" r="3"/></g></svg>
+</template>
+<script>
+const $=id=>document.getElementById(id)
+let create=false,sharp=false,bin=false,bad=false,playing,job,pos=0,drafts={},done=true
+const basic='10 REM STAR FIELD\n20 FOR I=1 TO 10\n30 X=INT(RND*10)\n40 PRINT X;" *"\n50 NEXT I\n60 GOTO 20\n70 END'
+const hex=Array.from({length:20},(_,i)=>(i*8).toString(16).padStart(4,'0')+'   '+Array.from({length:8},(_,j)=>((i*47+j*31+12)%256).toString(16).padStart(2,'0')).join(' ')).join('\n').toUpperCase()
+const nameOf=()=>bin?'ROM_DUMP':'STAR',duration=()=>bin?2176:48,clock=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')
+function buttons(a,b,on,fn){return [a,b].map((s,i)=>'<button aria-pressed="'+(i==on)+'" class="'+(i==on?'on':'')+'" onclick="'+fn+'('+i+')">'+s+'</button>').join('')}
+function resetDemo(){create=sharp=bin=bad=false;done=true;render(true)}
+function setMode(i){create=!i;done=true;bad=false;render()}
+function setVendor(i){sharp=bin=!!i;bad=false;done=true;render(true)}
+function setKind(i){bin=!!i;render()}
+function say(s){$('note').textContent=s;$('msg').showModal()}
+function deck(){return '<div class="deck"><div class="flex">'+$('cassette').innerHTML.replace('></text>','>'+nameOf()+'</text>')+'<div><div class="file" id="wav">'+nameOf()+'.wav</div><div class="muted">'+(create&&!sharp?'22.05 kHz · 8 bit · Mono':'48 kHz · 16 bit · Stereo')+'</div></div></div><canvas id="wave" width="960" height="248"></canvas><div class="ticks">'+[0,1,2,3,4].map(i=>'<span>'+clock(duration()*i/4)+'</span>').join('')+'</div><div class="flex player"><button aria-label="模擬再生" id="play" onclick="toggle()">▶</button><input aria-label="位置" type="range" id="seek" min="0" max="'+duration()+'" value="0" oninput="pos=+this.value;draw()"><span id="time"></span></div></div>'}
+function draw(){
+const c=$('wave'),g=c.getContext('2d');g.clearRect(0,0,960,248)
+g.fillStyle='#ffffff15';for(let x=0;x<960;x+=60)g.fillRect(x,0,1,248)
+for(let i=0;i<320;i++){let h=(i%71<19?40:65+38*Math.sin(i*234)**2)*(i%71===19?.2:1);g.fillStyle=i/320<pos/duration()?'#ffbc71':i%71<19?'#74acb7':'#66dfc4';g.fillRect(i*3,124-h,2,h*2)}
+g.fillStyle='white';g.fillRect(pos/duration()*957,0,3,248);$('seek').value=pos;$('time').textContent=clock(pos)+' / '+clock(duration())}
+function toggle(){if(playing){clearInterval(playing);playing=null;$('play').textContent='▶';return}
+if(pos>=duration())pos=0;$('play').textContent='Ⅱ';playing=setInterval(()=>{pos++;draw();if(pos>=duration())toggle()},1000)}
+function editor(edit){return '<div class="editor"><div class="row bar"><span>'+nameOf()+(bin?'.bin':'.bas')+'</span><button class="plain" onclick="copyText(this)">コピー</button></div><textarea id="src" aria-label="復元データ" '+(edit&&!bin?'oninput="drafts[model.value]=this.value"':'readonly')+'></textarea></div>'}
+async function copyText(el){$('src').select();try{await navigator.clipboard.writeText($('src').value)}catch{if(!document.execCommand('copy'))return}el.textContent='コピー済み'}
+function head(i,title){return '<h2><i>0'+i+'</i>'+title+'</h2>'}
+function render(newModel=false){
+clearInterval(job);clearInterval(playing);playing=null;pos=0
+$('mode').innerHTML=buttons('WAV 作成','WAV 解析',!create,'setMode')
+$('vendor').innerHTML=buttons('CASIO','SHARP',sharp,'setVendor')
+if(newModel)$('model').innerHTML=(sharp?['PC-1350','PC-1360']:['PB-100','PB-110']).map(m=>'<option>'+m+'</option>').join('')
+let title=bin?'バイナリー':'BASIC ソース'
+if(!create){
+$('left').innerHTML='<div class="row">'+head(1,'入力 WAV')+'<button onclick="choose()">録音を選ぶ</button></div>'+deck()+'<div class="info">'+['録音時間','ファイルサイズ','チャンネル'].map((v,i)=>'<div class="muted">'+v+'<b>'+[clock(duration()),bin?'417.8 MB':'9.2 MB','自動 (L)'][i]+'</b></div>').join('')+'</div><button class="primary" id="run" onclick="run()">'+(done?'再解析する':'解析する')+'</button>'
+$('right').innerHTML=head(2,'解析結果')+'<p class="muted">解析を開始すると、ここに復元結果が表示されます。</p>'
+if(done)$('right').innerHTML='<div class="row">'+head(2,'解析結果')+'<span class="tag '+(bad?'bad':'')+'">'+(bad?'検査エラー':'✓ 解析完了')+'</span></div>'+(bad?'<h3>チェックサムが一致しません</h3><p>録音位置 '+(bin?'23:18.420':'0:18.420')+' 付近を確認してください。</p><button onclick="pos=bin?1398:18;draw()">波形で位置を確認</button>':'<p><b>'+title+'</b>　'+(bin?'S1 BIN · 65,536 bytes':sharp?'BASIC · 7 行':'SAVE · 7 行')+'</p>'+editor(false))+'<details '+(bin?'open':'')+'><summary>解析の詳細</summary><pre>'+ $('model').value+'  /  '+nameOf()+'\n'+(bin?'&H0000 – &HFFFF  /  64 KiB':'テープ名  STAR  /  7 行')+'\n'+(bad?'検査失敗':'信号を正常に復元しました')+'</pre></details>'+(bad?'':'<div class="flex actions"><button onclick="transfer()">'+(bin?'再作成へ':'編集する')+'</button><button class="primary" onclick="saveDemo()">'+(bin?'BIN':'BASIC')+' を保存 ↓</button></div>')
+}else{
+$('left').innerHTML='<div class="row">'+head(1,title)+'<button onclick="choose()">サンプル選択</button></div>'+(sharp?'<p class="seg">'+buttons('BASIC','BIN',bin,'setKind')+'</p>':'')+editor(true)+'<div class="row"><span class="muted">'+(bin?'先頭 160 bytes を表示':'ソースを直接編集できます')+'</span><button onclick="saveDemo()">保存 ↓</button></div>'
+$('right').innerHTML=head(2,'出力設定')+'<div class="settings"><label>テープ名<input maxlength="8" value="'+nameOf()+'" oninput="rename(this.value)"></label>'+(bin?'<label>開始番地<input value="&amp;H0000"></label>':'<label>形式<select onchange="warning.hidden=this.value!==\'SAVE A\'">'+(sharp?'<option>BASIC</option>':'<option>SAVE</option><option>SAVE A</option>')+'</select></label>')+'</div><p id="warning" hidden>LOAD A は全バンクを上書きします。</p>'+deck()+'<button class="primary" onclick="saveDemo()">WAV をダウンロード ↓</button>'
+}
+if($('src'))$('src').value=bin?hex:create?(drafts[$('model').value]??basic):basic
+draw()}
+function rename(v){$('wav').textContent=v+'.wav';$('tapeName').textContent=v}
+function transfer(){if(!bin&&drafts[$('model').value]!=null&&!confirm('編集内容を解析結果で置き換えますか？'))return;if(!bin)drafts[$('model').value]=basic;setMode(0)}
+function saveDemo(){say('保存操作のプレビューです。ファイルは作成されません。')}
+function choose(){$('picker').innerHTML='<h2>サンプルを選択</h2><p><button onclick="pick(false,false)">STAR · BASIC</button></p>'+(sharp?'<p><button onclick="pick(true,false)">ROM_DUMP · BIN · 36分16秒</button></p>':'')+(!create?'<p><button onclick="pick(bin,true)">破損した録音</button></p>':'')+'<button class="plain" onclick="picker.close()">閉じる</button>';$('picker').showModal()}
+function pick(b,e){$('picker').close();bin=b;bad=e;done=false;if(create&&!bin){if(drafts[$('model').value]!=null&&!confirm('編集内容をサンプルに置き換えますか？'))return;delete drafts[$('model').value]}render();if(!create)run()}
+function run(){let n=0;done=false;render();$('run').textContent='中止';$('run').onclick=()=>render();$('right').innerHTML=head(2,'解析中')+'<p id="percent"></p><progress id="bar" max="100"></progress>';job=setInterval(()=>{n+=2;$('bar').value=n;$('percent').textContent=clock(duration()*n/100)+' / '+clock(duration())+'　'+n+'%';if(n>=100){done=true;render()}},bin?110:40)}
+$('model').onchange=()=>{if($('model').value==='PC-1245')bin=false;render()}
+resetDemo()
+</script><dialog id="picker"></dialog></html>
