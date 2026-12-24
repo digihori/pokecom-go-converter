@@ -3,14 +3,15 @@ const $ = id => document.getElementById(id);
 const sharp = () => $("vendor").value === "sharp";
 const binary = () => $("kind").value === "bin";
 const reading = () => $("readWav").checked;
-let binaryBytes, binaryFilename;
+let binaryBytes, binaryFilename, binaryPadding=0;
 const hex = value => value.toString(16).toUpperCase().padStart(4,"0");
 const sample = '10 PRINT "HELLO PB"\n20 FOR I=1 TO 5\n30 PRINT I\n40 NEXT I\n50 END';
 const audio = new Audio();
 const limit = 65536;
-let worker, timer, url, revision = 0, bank = 0;
+let worker, timer, url, playbackUrl, revision = 0, bank = 0;
 
 function showStatus(title, error = "", state = "idle") {
+    $("previousWav").hidden = !$("previousDownload").hasAttribute("href") || state==="ok" || state==="checking";
     $("check").className = state;
     $("copyError").hidden=!error;
     label("status",title);
@@ -27,7 +28,13 @@ function reset() {
     if (url) {
         audio.removeAttribute("src");
         audio.load();
-        URL.revokeObjectURL(url);
+        if (playbackUrl) URL.revokeObjectURL(playbackUrl);
+        playbackUrl = null;
+        // Retain only the last successful download until its replacement is ready.
+        const previous=$("previousDownload");
+        previous.href=url;
+        previous.download=$("download").download;
+        previous.textContent=$("download").dataset.description;
         url = null;
     }
     $("toPlayer").hidden=true;
@@ -43,12 +50,46 @@ function reset() {
 function clock(seconds) {
     return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
 }
+// SHARP emits canonical 8 kHz unsigned 8-bit mono PCM. Its 4 kHz leader
+// sits at Nyquist and can disappear in the browser's resampling filter.
+// Hold each sample for three frames at 24 kHz, preserving all pulse edges.
+function sharpPlayback(wav) {
+    const header = wav.slice(0,44);
+    const view = new DataView(header.buffer);
+    const size = (wav.length - 44) * 3;
+    view.setUint32(4,36 + size,true);
+    view.setUint32(24,24000,true);
+    view.setUint32(28,24000,true);
+    view.setUint32(40,size,true);
+    const parts = [header];
+    // Blob copies each chunk, so reuse a bounded scratch buffer for large BINs.
+    const chunk = new Uint8Array(65536 * 3);
+    for (let i=44; i<wav.length;) {
+        let n=0;
+        while (n<chunk.length && i<wav.length) {
+            const value=wav[i++];
+            chunk[n++]=value;
+            chunk[n++]=value;
+            chunk[n++]=value;
+        }
+        parts.push(new Blob([chunk.subarray(0,n)]));
+    }
+    return new Blob(parts,{type:"audio/wav"});
+}
+
 function ready(wav, name) {
+    const previous=$("previousDownload");
+    if(previous.hasAttribute("href")){
+        URL.revokeObjectURL(previous.href);
+        previous.removeAttribute("href");
+    }
     url = URL.createObjectURL(new Blob([wav], {type: "audio/wav"}));
-    audio.src = url;
+    if (sharp()) playbackUrl = URL.createObjectURL(sharpPlayback(wav));
+    audio.src = playbackUrl || url;
     $("toPlayer").hidden=false;
     $("download").href = url;
     $("download").download = name + ".wav";
+    $("download").dataset.description=[$("model").value.toUpperCase(),$("kind").value.toUpperCase(),name+".wav"].join(" · ");
     $("download").setAttribute("aria-disabled", "false");
     $("size").textContent = (wav.length / 1000).toFixed(0) + " KB";
     $("seek").max = (wav.length - 44) / (sharp()?8000:22050);
@@ -56,11 +97,9 @@ function ready(wav, name) {
     $("play").disabled = $("seek").disabled = false;
     showStatus(()=>tr("✓ チェック完了","✓ Ready"), "", "ok");
 }
-function update(fromDraft = false) {
+function update() {
     reset();
-    if (reading()) return;
     const token = revision;
-    if (!binary() && fromDraft !== true) window.dispatchEvent(new Event("draftchange"));
     const source = $("source").value;
     const all = !sharp() && $("all").checked;
     const name = $("name").value.toUpperCase();
@@ -79,17 +118,19 @@ function update(fromDraft = false) {
     const startAddress = parseInt($("address").value,16);
     if (binary()) {
         label("binaryInfo",()=>"");
-        $("binaryPreview").hidden=true;
-        if (!binaryBytes) return showStatus(()=>tr("BIN ファイルを選択してください","Choose a BIN file"));
+        $("binaryPreview").hidden=$("copyBinary").hidden=true;
+        if (!binaryBytes) return showStatus(()=>tr("BIN・DMP・HEX・IHX ファイルを選択してください","Choose a BIN, DMP, HEX or IHX file"));
         if (!/^[0-9a-f]{1,4}$/i.test($("address").value) || startAddress+binaryBytes.byteLength>65536)
             return fail(()=>tr("16ビットのアドレス範囲を確認してください","Check the 16-bit address range."));
         const size=binaryBytes.byteLength;
-        $("binaryPreview").textContent=hexPreview(binaryBytes,startAddress,0,96);
-        $("binaryPreview").hidden=false;
-        label("binaryInfo",()=>hex(startAddress)+" – "+hex(startAddress+size-1)+" · "+size+tr(" バイト"," bytes"));
+        showDump($("binaryPreview"),binaryBytes,startAddress);
+        $("binaryPreview").hidden=$("copyBinary").hidden=false;
+        const padding=binaryPadding;
+        label("binaryInfo",()=>hex(startAddress)+" – "+hex(startAddress+size-1)+" · "+size+tr(" バイト"," bytes")+
+            (padding?tr("\n空き "+padding+" バイトを 00 で補完","\nFilled "+padding+" gap bytes with 00"):""));
     } else if (!source.trim()) return showStatus(()=>tr("ソースを入力してください","Enter BASIC source"));
     if (!binary() && (source.length > limit || rows > 4096)) return fail(()=>tr("入力上限は65,536文字、4,096行です。","The limit is 65,536 characters and 4,096 lines."));
-    showStatus(()=>tr("チェック中…","Checking…"));
+    showStatus(()=>tr("チェック中…","Checking…"),"","checking");
     timer = setTimeout(() => {
         const job = {op:"encode",model:$("model").value,name,kind:$("kind").value};
         if (binary()) Object.assign(job,{bytes:binaryBytes,startAddress});

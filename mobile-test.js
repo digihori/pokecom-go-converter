@@ -71,9 +71,9 @@
     try{
         await wait(700);
         $("readWav").checked=true;
-        $("kind").value="bin";
-        configure("sharp","pc-1360k");
-        await switchContext();
+        switchMode();
+        $("decodeVendor").value="sharp";
+        configureReader();
         report("encode");
         const encoded=await new Promise(resolve=>requestJob("sharp",{op:"encode",model:"pc-1360k",kind:"bin",name:"ROM",startAddress:0,bytes:expected.buffer},resolve));
         if(!encoded.bytes) return report("encode-failed");

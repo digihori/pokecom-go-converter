@@ -10,7 +10,20 @@ module.exports=async function checkDiagnostics(page){
     await el("makeWav").check();
     await select("vendor","sharp");
     await select("model","pc-1245");
+    await el("sample").click();
     await page.waitForSelector("#download[href]");
+    await select("model","pc-1401");
+    await page.waitForSelector("#download[href]");
+    const previous=await el("download").getAttribute("href");
+    await select("kind","bin");
+    assert(await el("previousWav").isVisible());
+    assert.equal(await el("previousDownload").getAttribute("href"),previous);
+    assert.equal(await el("download").getAttribute("href"),null);
+    await require("./test-save.cjs").save(page,"previousDownload","previous","previous.wav");
+    await select("kind","basic");
+    await select("model","pc-1245");
+    await page.waitForSelector("#download[href]");
+    assert(await el("previousWav").isHidden());
     await el("source").fill("10 END\n1000 END");
     await expect("error",/2行目.*1列目.*999/);
     await select("language","en");
@@ -19,7 +32,7 @@ module.exports=async function checkDiagnostics(page){
     await expect("error",/column 11.*cannot encode/);
     assert(!/Failure|Tokenize|日/.test(await el("error").innerText()));
     await select("vendor","casio");
-    await page.waitForFunction(()=>document.getElementById("source").value.length>0);
+    assert.equal(await el("source").inputValue(),'10 PRINT "日"');
     await el("source").fill("10 END\n10 END");
     await expect("error",/Source line 2.*Duplicate BASIC line 10/);
     await el("source").fill("[P3]\n10 X=");
@@ -30,6 +43,7 @@ module.exports=async function checkDiagnostics(page){
     assert.equal(await page.evaluate(()=>window.copiedDiagnostic),await el("error").textContent());
     if(process.env.UI_PREVIEW)await page.screenshot({path:"build/diagnostic-source-ja.png",fullPage:true});
     await el("readWav").check();
+    await select("decodeVendor","casio");
     await el("autoDetect").uncheck();
     await select("track","auto");
     const silence=Buffer.from(require("./build/local/engine/sharp/sharp-s1.js").encodeBasic("pc-1245","A","10 END"));

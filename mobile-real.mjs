@@ -23,14 +23,14 @@ for(const name of fs.readdirSync(root,{recursive:true})){
 }
 // The baseline uses the same engines and generated version metadata.
 if(process.env.TEST_BASELINE==="1"){
-    for(const name of ["index.html","style.css","detection.js","diagnostics.js","workspace.js"])
+    for(const name of ["index.html","style.css","app.js","offline.js","detection.js","diagnostics.js","workspace.js"])
         assets.set(name,execFileSync("git",["show","07afa5c:site/"+name]));
     assets.delete("prefix.mjs");
 }
 assets.set("index.html",assets.get("index.html").toString()
     .replace("connect-src 'none'","connect-src 'self'").replace(/<link rel="manifest".*?>/,"")
     .replace("</html>",'<script defer src="mobile-real.js"></script></html>'));
-assets.set("mobile-real.js",fs.readFileSync("mobile-real.js"));
+assets.set("mobile-real.js",fs.readFileSync(process.env.TEST_UI==="1"?"mobile-ui.js":"mobile-real.js"));
 const cases=[],files=[];
 let answer;
 self.postMessage=m=>{answer=m};
@@ -48,7 +48,7 @@ for(const [index,c] of [...recordings.casioRecordings(),...recordings.sharpRecor
     cases.push({index,name:c.name,vendor,model,kind,format:c.format,rate:answer.meta.pcm.sampleRate,
         start:c.start,size:c.size,length:file.size});
 }
-assets.set("cases",JSON.stringify({manual,cases}));
+assets.set("cases",JSON.stringify({manual,cases,regression:process.env.TEST_REGRESSION==="1"}));
 let peer;
 const server=http.createServer((req,res)=>{
     res.setHeader("Cache-Control","no-store");

@@ -4,14 +4,18 @@ module.exports = async function integration(page) {
     const el = id => page.locator("#"+id);
     const select = (id,value) => el(id).selectOption(value);
     async function download(id) {
-        const [d]=await Promise.all([page.waitForEvent("download"), el(id).click()]);
+        const rename=id==="saveResult" && await el("saveResult").evaluate(e=>e.textContent.includes("BAS"));
+        const d=await require("./test-save.cjs").save(page,id,...(rename?["復元","復元.bas"]:[]));
         return fs.readFileSync(await d.path());
     }
     async function roundtrip() {
         await page.waitForSelector("#download[href]");
         const wav=await download("download");
+        const name=await el("name").inputValue(),kind=await el("kind").inputValue();
+        const model=await el("model").inputValue();
         assert.equal(wav.toString("ascii",0,4),"RIFF");
         await el("readWav").check();
+        await select("decodeVendor",await el("vendor").inputValue());
         let recording=wav;
         if (["pc-1245","pc-1401","pc-1360k"].includes(await el("model").inputValue()) &&
             await el("kind").inputValue()==="basic") {
@@ -28,8 +32,16 @@ module.exports = async function integration(page) {
         assert(await el("recovered").isVisible(), await el("report").innerText());
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         const recovered=await download("saveResult");
-        page.once("dialog",d=>d.accept());
-        await el("editResult").click();
+        await el("makeWav").check();
+        assert.equal(await el("model").inputValue(),model);
+        assert.equal(await el("kind").inputValue(),kind);
+        if(kind==="bin"){
+            await el("binaryFile").setInputFiles({name:name+".bin",mimeType:"application/octet-stream",buffer:recovered});
+            await el("binaryPreview").waitFor();
+        }else{
+            await el("file").setInputFiles({name:name+".bas",mimeType:"text/plain",buffer:recovered});
+            await page.waitForFunction(text=>document.querySelector("#source").value===text,recovered.toString().replace(/\r\n/g,"\n"));
+        }
         await page.waitForSelector("#download[href]");
         assert.deepEqual(await download("download"),wav);
         return recovered;
@@ -41,9 +53,9 @@ module.exports = async function integration(page) {
     assert.match(banks,/\[P0\][\s\S]+\[P1\][\s\S]+\[P9\]/);
     console.log("PB SAVE / SAVE A OK");
     await select("vendor","sharp");
+    await el("sample").click();
     for (const {model,sample} of require("./sharp-basic-models.cjs")) {
         await select("model",model);
-        await page.waitForSelector("#download[href]");
         const text=model.slice(3).toUpperCase()+sample;
         await el("source").fill('10 PRINT "' + text + '"\n20 END');
         assert((await roundtrip()).toString().includes(text),model);
@@ -98,11 +110,11 @@ module.exports = async function integration(page) {
     assert.match(await el("report").innerText(),/Checksum mismatch/);
     await select("language","auto");
     console.log("SHARP stereo checksum position and time OK");
-    await select("vendor","casio");
+    await select("decodeVendor","casio");
     assert(!await el("recovered").isVisible());
     await el("makeWav").check();
-    await page.waitForSelector("#download[href]");
-    assert.equal(await el("source").inputValue(),banks);
+    await select("vendor","casio");
+    await el("source").fill(banks);
     await select("model","PB-110");
     await page.waitForSelector("#download[href]");
     await el("source").fill("10 END");
@@ -116,8 +128,9 @@ module.exports = async function integration(page) {
     const casio=recordings.casioRecordings(undefined,true);
     if (casio.length) {
         await el("readWav").check();
+        await el("autoDetect").uncheck();
         for (const model of ["PB-100","PB-110"]) {
-            await select("model",model);
+            await select("decodeModel",model);
             for (const {name:file,path,sha:hash} of casio) {
                 await el("recording").setInputFiles(path);
                 await page.evaluate(()=>{
@@ -139,7 +152,7 @@ module.exports = async function integration(page) {
         await el("readWav").check();
         await el("autoDetect").check();
         for(const {name,path,model,kind,format,sha} of sharp){
-            await select("vendor","sharp");
+            await select("decodeVendor","sharp");
             await el("recording").setInputFiles(path);
             await el("decode").click();
             await page.waitForFunction(()=>document.getElementById("cancel").disabled,null,{timeout:60000});
@@ -150,5 +163,5 @@ module.exports = async function integration(page) {
             console.log(name,"offline detection and download OK");
         }
     }
-    console.log("SHARP OLD/S1/S2 BASIC, BIN, cancellation, drafts and downloads OK");
+    console.log("SHARP OLD/S1/S2 BASIC, BIN, cancellation, file import and downloads OK");
 };

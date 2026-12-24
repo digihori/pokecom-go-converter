@@ -60,15 +60,10 @@ dialog{max-width:min(480px,92%);color:var(--ink);line-height:1.8}dialog::backdro
 @media(max-width:960px){.layout{grid-template-columns:1fr 1fr;gap:12px}.card{padding:16px}.deck{padding:12px;gap:10px}.spec{font-size:11px}}
 @media(max-width:790px){.layout{grid-template-columns:1fr}.bar{height:60px}.brand{font-size:17px;gap:4px}.brand svg{width:30px}h1{font-size:26px}#paper{min-height:230px}.settings{gap:14px 10px}.outline{padding:8px}.card{border-radius:12px}h2{font-size:16px}textarea,#numbers{font-size:16px}.deck{gap:12px}select{padding:0 5px}}
 @media(max-width:420px){.brand{font-size:15px}.tape{width:27%}.spec{font-size:10px}.foot{font-size:11px}#size{font-size:10px}.card{padding:13px}#help{font-size:12px}.settings select{font-size:13px}}
-.library{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 14px}
-.library button,#install{font-size:12px;color:var(--green);border:1px solid var(--line);border-radius:7px;padding:7px 9px}
-#saved{font-size:11px;margin-left:auto;color:var(--muted)}
+.basExport{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.basExport button,#install{font-size:12px;color:var(--green);border:1px solid var(--line);border-radius:7px;padding:7px 9px}
 #offline{display:inline-block;font-weight:600;color:var(--green);margin:0 8px 8px}
 #updateNotice:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px;background:#e0f3ea;padding:12px 16px;margin-bottom:16px;border-radius:10px}
-#library{width:min(500px,94%)}#entries{margin-top:14px;font-size:14px}
-#entries .row{border-top:1px solid var(--line);padding:10px 0}
-#entries button:first-child{text-align:left;overflow-wrap:anywhere;color:var(--green)}
-#entries button:last-child{flex:none;color:#99422b}
 dialog{max-height:85vh;overflow:auto}
 [hidden]{display:none!important}
 
@@ -82,7 +77,6 @@ input[type=file]{display:block;max-width:100%;margin:12px 0 18px;font-size:14px}
 #reader pre,#binaryInfo{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
 
 #preview{background:#f2f6f6;padding:16px;margin:12px 0;max-height:45vh;overflow:auto;line-height:1.6;font:14px/1.6 monospace}
-#offset{width:90px}
 #binary{flex:1}
 #reader .settings>label{display:block}
 @media(max-width:640px){#reader .settings{grid-template-columns:1fr;gap:0}}
@@ -91,7 +85,23 @@ input[type=file]{display:block;max-width:100%;margin:12px 0 18px;font-size:14px}
 .tools{display:flex;align-items:center;gap:12px}
 #language{width:auto;margin:0;height:36px;font-size:13px}
 #help{display:flex;align-items:center}
-.intro{display:grid;grid-template-columns:1.65fr 1fr 1.15fr .8fr;gap:16px;padding:22px 0;align-items:end}
+
+.intro{padding:20px 0}
+.modeSettings{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:10px 18px;margin-top:16px;background:white;border:1px solid var(--line);border-radius:14px;padding:16px 22px 20px}
+.modeSettings h2{grid-column:1/-1;font-size:15px;color:var(--green)}
+.modeSettings label{min-width:0}
+.modeSettings .detectMode{grid-column:1/-1;margin:0;min-height:36px}
+#decodeSettings:has(:checked#autoDetect){grid-template-columns:1fr 2.15fr}
+#decodeSettings:has(:checked#autoDetect) .detectMode{grid-column:2;min-height:42px}
+#previousResult,#previousWav{background:#fff5df;color:#744508;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.6;margin-top:12px;overflow-wrap:anywhere}
+#previousDownload{color:var(--green);font-weight:600;text-decoration:underline}
+#resultSource{margin-top:10px;font-size:13px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:640px){
+  .intro{padding:14px 0}
+  .modeSettings{grid-template-columns:1fr 1.13fr .86fr;gap:9px 7px;padding:13px 12px;margin-top:12px}
+  #decodeSettings:has(:checked#autoDetect){grid-template-columns:1fr}
+  #decodeSettings:has(:checked#autoDetect) .detectMode{grid-column:1;min-height:32px}
+}
 .intro label{color:var(--muted)}
 .intro select{display:block;color:var(--ink);font-weight:600}
 
@@ -115,20 +125,19 @@ progress{accent-color:var(--green);max-width:100%}
 #report.bad{background:#fff2eb;color:#aa3c20}
 #segments summary{cursor:pointer}
 #segmentText{max-height:160px;overflow:auto;font-size:12px}
-#copyReport,#editResult,#copyResult{color:var(--green);padding:10px 6px}
+#copyReport,#copyBinary,#copyResult{color:var(--green);padding:10px 6px}
 #guide p,#guide li{margin:10px 0}
 #guide h3{margin-bottom:4px;color:var(--green)}
-#guide h2,#library h2{font-size:19px}
-#entries button{min-height:40px}
+#guide h2{font-size:19px}
 button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #279788;outline-offset:2px}
 @media(max-width:640px){
   #reader .settings{grid-template-columns:1fr;gap:14px}
-  .intro{padding:16px 0}
+
   .tools{gap:4px}
   #language{height:34px;padding:0 4px}
   #help span{display:none}
   #help b{margin:0;font-size:14px}
-  .library button{padding:9px 7px}
+  .basExport button{padding:9px 7px}
   .settings small{float:none;display:block;margin-top:4px}
   #recovered .row{flex-wrap:wrap}
   .editor .row{flex-wrap:wrap}
@@ -138,7 +147,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #279
   .settings{grid-template-columns:1fr}
 
 }
-.detectMode{display:flex;gap:8px;align-items:center;margin-top:16px;cursor:pointer}
+.detectMode{display:flex;gap:8px;align-items:center;cursor:pointer}
 #autoDetect{accent-color:var(--green);width:18px;height:18px;margin:0;flex:none}
 #candidates{margin:14px 0;padding:14px;background:#f3f7f7;border-radius:10px}
 #detected{margin:0 0 12px;font-size:16px;color:var(--green)}
@@ -149,7 +158,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #279
 
 /* Mode switch and editor */
 .sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
-#direction{display:flex;background:#e0e9e8;border-radius:12px;padding:4px;margin-bottom:-3px}
+#direction{display:flex;background:#e0e9e8;border-radius:12px;padding:4px;margin:0 auto;width:min(100%,460px)}
 #direction label{flex:1;position:relative}
 #direction input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
 #direction label>span{display:flex;align-items:center;justify-content:center;gap:7px;min-height:43px;border-radius:9px;white-space:nowrap;font-size:14px}
@@ -166,14 +175,15 @@ h2 svg{color:var(--green);width:22px;height:22px}
 #play{width:40px;height:40px}
 #seek{height:28px;cursor:pointer}
 .foot{gap:8px;flex-wrap:wrap;padding:10px 0 14px}
-.library{gap:8px}
-.library button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:37px;padding:6px 10px}
-.library svg{width:16px;height:16px}
+.basExport button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:37px;padding:6px 10px}
+.basExport svg{width:16px;height:16px}
 #export{margin-left:auto}
-#saved{font-size:12px}
 #binaryPreview,#preview{background:#f4f8f8;border:1px solid var(--line);border-radius:9px;white-space:pre;max-width:100%;overflow:auto;font:14px/1.75 ui-monospace,monospace;padding:14px;margin:12px 0}
 #reader #preview{white-space:pre}
-#binaryPreview{font-size:13px}
+#binaryPreview{font-size:13px;max-height:55vh;user-select:text}
+.binaryTools{flex-wrap:wrap;gap:0 10px}
+#copyBinary{flex:none}
+#binaryPreview:focus-visible,#preview:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 body.bin .editor{gap:10px}
 body.sharp .output{align-self:start}
 #notice:not(:empty){position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#15353b;color:white;border-radius:10px;padding:12px 20px;box-shadow:0 4px 16px #152d3933;z-index:4;pointer-events:none;white-space:nowrap}
@@ -188,39 +198,35 @@ body.sharp .output{align-self:start}
 #reader:has(#recovered:not([hidden])){max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
 #reader:has(#recovered:not([hidden])) .settings{grid-template-columns:minmax(0,1fr);gap:12px}
 #recovered .row{flex-wrap:wrap}
-#offset{font:16px monospace;border:1px solid #bdcfce;border-radius:7px;margin-left:7px;padding:8px}
 #preview{min-height:200px;max-height:55vh;margin:18px 0}
 #candidateModel{display:block;margin:6px 0 0;max-width:none}
 #candidateHint{overflow-wrap:anywhere}
-#copyReport,#copyResult,#editResult,#segments summary{min-height:40px}
+#copyReport,#copyBinary,#copyResult,#segments summary{min-height:40px}
 #segments summary{padding:9px 0}
-#editResult{border:1px solid #9fbfb9;padding:8px 12px;border-radius:8px;margin-left:auto}
 .drag #reader .picker,.drag #binary .picker{outline:2px solid #239f90}
 #decode{font-size:14px}
 #reader progress{flex:1 0 100%;height:10px}
 #report{margin-bottom:8px}
 @media(max-width:960px){
-  .intro{grid-template-columns:1.8fr .9fr 1fr .72fr;gap:12px}
+
   #direction label>span{font-size:13px;gap:4px}
-  .library button{padding:6px 7px}
-  .library{gap:5px}
+  .basExport button{padding:6px 7px}
   #reader:has(#recovered:not([hidden])){gap:12px}
-  #editResult{margin-left:0}
   .dialogTop{top:-16px}
 }
 @media(max-width:790px){
-  .intro{grid-template-columns:1fr 1.18fr .85fr;gap:14px 9px;padding:16px 0}
+
   #direction{grid-column:1/-1;margin:0}
   #direction label>span{font-size:14px;gap:8px}
   #reader:has(#recovered:not([hidden])){display:block}
   #recovered{margin-top:14px}
-  #preview{min-height:115px;max-height:44vh}
+  #preview{min-height:115px}
+  #binaryPreview,#preview{max-height:44vh}
   #reader .actions button{min-height:44px}
   #paper{min-height:200px}
-  .tabs button,.library button,#help{min-height:40px}
+  .tabs button,.basExport button,#help{min-height:40px}
   #help{min-width:34px;justify-content:center}
   .tabs{padding:0 6px 0 12px;margin-top:14px}
-  .library{display:grid;grid-template-columns:1fr 1fr 1.14fr;gap:6px}
   #export{margin:0}
   .output .settings{margin:15px 0}
   #play{width:42px;height:42px}
@@ -231,20 +237,18 @@ body.sharp .output{align-self:start}
 @media(max-width:480px){
   .intro select{font-size:14px;padding:0 3px}
   .intro label{font-size:12px}
-  .library svg{display:none}
-  .library button{padding:6px 3px}
-  #editResult{padding:7px}
+  .basExport svg{display:none}
+  .basExport button{padding:6px 3px}
   #help b{font-size:16px}
   .playNote{font-size:11px}
   #reader #copyResult{padding:6px 3px}
 }
 @media(max-width:365px){
-  .intro{gap:12px 5px}
+
   .intro select{font-size:13px;padding:0}
   #direction label>span{font-size:13px}
-  .library button{font-size:11px}
+  .basExport button{font-size:11px}
   #open svg{display:none}
-  #reader #editResult{width:100%}
   .deck{gap:8px;padding:10px}
 }
 
@@ -267,3 +271,14 @@ body.sharp .output{align-self:start}
 }
 @media(max-width:420px){.dialogTop{top:-13px}}
 @media(max-width:365px){#segments{float:none}}
+
+/* File name and fixed format suffix */
+#saveDialog{width:min(420px,92%);padding:22px}
+#saveForm label{display:block;margin-top:16px;color:var(--muted)}
+.fileStem{display:flex;align-items:center;gap:9px;margin-top:6px}
+#saveName{min-width:0;flex:1;margin:0;font-family:inherit;font-size:16px;font-weight:400;letter-spacing:normal;padding:0 10px}
+#saveExtension{font:600 15px monospace;color:var(--muted)}
+#saveError:not(:empty){font-size:13px;color:#aa3c20;margin-top:8px}
+.saveActions{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}
+.saveActions button{margin:0;min-width:96px;height:44px}
+.saveActions .primary:hover{color:white}

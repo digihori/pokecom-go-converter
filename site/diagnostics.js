@@ -222,3 +222,26 @@ function levelReport(levels){
 function failureReport(data){
     return (data.route?data.route+"\n":"")+diagnostic(data);
 }
+
+function machineCodeMessage(error){
+    const messages={
+        empty:["データがありません。","No data found."],
+        extension:["BIN、DMP、HEX、IHX のいずれかを選んでください。","Choose a BIN, DMP, HEX or IHX file."],
+        size:["テキスト形式の入力は4 MiBまでです。","Text input is limited to 4 MiB."],
+        utf8:["UTF-8形式のファイルを選んでください。","Choose a UTF-8 file."],
+        range:["16ビットのアドレス範囲（0000〜FFFF）を超えています。","Data exceeds the 16-bit address range (0000–FFFF)."],
+        overlap:["データの番地が重複しています。","Data addresses overlap."],
+        address:["先頭に4桁の16進番地と空白またはコロンが必要です。","Start with a four-digit hex address followed by a space or colon."],
+        suffix:["末尾のチェックサムは16進2桁で指定してください。","Use two hex digits for the trailing checksum."],
+        data:["データは1バイトごとに16進2桁で指定してください。","Use two hex digits per byte."],
+        record:["Intel HEX レコードの書式が正しくありません。","Invalid Intel HEX record."],
+        length:["Intel HEX のデータ長が一致しません。","Intel HEX length mismatch."],
+        checksum:["Intel HEX のチェックサムが一致しません。","Intel HEX checksum mismatch."],
+        control:["Intel HEX の制御レコードが正しくありません。","Invalid Intel HEX control record."],
+        type:["未対応の Intel HEX レコード種別です。","Unsupported Intel HEX record type."],
+        missingEnd:["Intel HEX の終了レコードがありません。","Missing Intel HEX end record."],
+        afterEnd:["Intel HEX の終了レコードの後にデータがあります。","Unexpected record after Intel HEX end record."]
+    };
+    const prefix=error.line?tr(error.line+"行目","Line "+error.line)+" · ":"";
+    return prefix+tr(...(Object.hasOwn(messages,error.message)?messages[error.message]:["読み込めませんでした。","Could not read the file."]));
+}

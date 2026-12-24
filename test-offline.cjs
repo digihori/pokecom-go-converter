@@ -38,42 +38,81 @@ async function run() {
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         };
         await open();
-        await page.locator("#source").fill("10 END");
-        await page.locator("#saveLocal").click();
-        await page.getByText("一覧に保存しました").waitFor();
-        await page.locator("#source").fill("10 X=1");
-        await page.getByText("下書き保存済み").waitFor();
+        async function programs() {
+            return page.evaluate(()=>new Promise((resolve,reject)=>{
+                const request=indexedDB.open("pokecom-converter",1);
+                request.onupgradeneeded=()=>request.result.createObjectStore("programs");
+                request.onerror=()=>reject(request.error);
+                request.onsuccess=()=>{
+                    const db=request.result,tx=db.transaction("programs","readonly"),store=tx.objectStore("programs");
+                    const keys=store.getAllKeys(),items=store.getAll();
+                    tx.oncomplete=()=>{db.close();resolve([keys.result,items.result])};
+                    tx.onabort=()=>reject(tx.error);
+                };
+            }));
+        }
+        async function applyUpdate(){
+            version++;
+            await context.setOffline(false);
+            await page.evaluate(async()=> (await navigator.serviceWorker.ready).update());
+            await page.locator("#apply").waitFor();
+            if(version>2)assert.equal(await page.locator("#apply").innerText(),"更新");
+            await Promise.all([page.waitForEvent("load"),page.locator("#apply").click()]);
+            await page.getByText("✓ チェック完了").waitFor();
+        }
+        if(process.env.LEGACY_SITE){
+            await page.locator("#source").fill("10 END");
+            await page.locator("#saveLocal").click();
+            await page.getByText("一覧に保存しました").waitFor();
+            await page.locator("#source").fill("10 X=1");
+            await page.getByText("下書き保存済み").waitFor();
+            await applyUpdate();
+        }else{
+            assert.equal(await page.evaluate(async()=> (await indexedDB.databases()).length),0);
+        }
+        const initial=await page.locator("#source").inputValue();
+        assert.match(initial,/HELLO PB/);
+        const legacy=await programs();
+        if(process.env.LEGACY_SITE){
+            assert(legacy[1].some(item=>item.saved && item.source==="10 END"));
+            assert(legacy[1].some(item=>item.source==="10 X=1"));
+        }
+        assert.equal(await page.locator("#saveLocal,#browse,#library,#saved,#editResult").count(),0);
+        await page.locator("#source").fill("10 X=2");
         await page.close();
         await context.setOffline(true);
         page = await context.newPage();
         await open();
-        assert.equal(await page.locator("#source").inputValue(),"10 X=1");
-        await page.locator("#browse").click();
-        page.once("dialog", d=>d.accept());
-        await page.locator("#entries button").first().click();
-        assert.equal(await page.locator("#source").inputValue(),"10 END");
+        assert.equal(await page.locator("#source").inputValue(),initial);
+        await page.locator("#source").fill("10 END");
         await page.getByText("✓ チェック完了").waitFor();
         for (const id of ["export","download"]) {
-            const [file] = await Promise.all([page.waitForEvent("download"),page.locator("#"+id).click()]);
+            const file=await require("./test-save.cjs").save(page,id);
             const bytes = fs.readFileSync(await file.path());
             assert.equal(id==="export"?bytes.toString():bytes.toString("ascii",0,4),id==="export"?"10 END":"RIFF");
         }
+        await require("./test-save.cjs").checkNames(page);
         await page.locator("#play").click();
         await page.getByLabel("一時停止").click();
-        console.log("Offline restart, restore, library, BAS/WAV downloads and playback OK");
-        version++;
-        await context.setOffline(false);
-        await page.evaluate(async()=> (await navigator.serviceWorker.ready).update());
-        await page.locator("#apply").waitFor();
-        await Promise.all([page.waitForEvent("load"),page.locator("#apply").click()]);
-        await page.getByText("下書きを復元").waitFor();
-        assert.equal(await page.locator("#source").inputValue(),"10 END");
-        console.log("Update and recovery OK");
+        console.log("Offline restart, BAS/WAV downloads and playback OK");
+        await applyUpdate();
+        assert.equal(await page.locator("#source").inputValue(),initial);
+        assert.deepEqual(await programs(),legacy);
+        console.log("Update without draft restoration, existing records unchanged OK");
         await context.setOffline(true);
         await require("./test-language.cjs")(page);
         await require("./integration.cjs")(page);
         await require("./test-detection.cjs")(page);
         await require("./test-diagnostics.cjs")(page);
+        const player=await context.newPage();
+        player.setDefaultTimeout(10000);
+        await player.goto(url);
+        await player.locator("#sample").click();
+        await player.waitForSelector("#download[href]");
+        await require("./test-playback.cjs")(player);
+        await require("./test-binary-view.cjs")(player);
+        await require("./test-machine-import.cjs")(player);
+        await player.close();
         for(const locale of ["en-GB","fr-FR"]){
             const fresh=await browser.newPage({locale});
             fresh.setDefaultTimeout(8000);
@@ -86,6 +125,7 @@ async function run() {
             await fresh.close();
         }
         console.log("English regional locale, fallback and Japanese override OK");
+        assert.deepEqual(await programs(),legacy);
         assert.deepEqual(external,[]);
         console.log("No external requests");
     } finally { await browser.close(); }

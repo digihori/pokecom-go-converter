@@ -111,10 +111,8 @@ async function run(file,info) {
         await page.goto(url);
         await page.getByText("✓ チェック完了").waitFor();
         const el=id=>page.locator("#"+id);
-        await el("vendor").selectOption("sharp");
-        await el("model").selectOption(model);
-        await el("kind").selectOption("bin");
         await el("readWav").check();
+        await el("decodeVendor").selectOption("sharp");
         if(info.stride===4 && !auto) await el("track").selectOption("1");
         await el("recording").setInputFiles(file);
         // Cancel during the first pass, then retry the same File from frame zero.
@@ -153,7 +151,7 @@ async function run(file,info) {
         assert.match(report,/7200\.00/);
         assert.match(report,/ROM/);
         assert.equal(await el("progress").evaluate(p=>p.value),info.total);
-        const [download]=await Promise.all([page.waitForEvent("download"),el("saveResult").click()]);
+        const download=await require("./test-save.cjs").save(page,"saveResult");
         const actual=fs.readFileSync(await download.path());
         assert(actual.equals(expected),"BIN mismatch");
         await sleep(1000);
