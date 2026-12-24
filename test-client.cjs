@@ -63,24 +63,19 @@ for(const lang of ["ja","en"]){
 }
 console.log("Bilingual code, legacy message, capacity, duplicate bank and peak diagnostics OK");
 
-// The reported time and frame offset must not decide which vendor wins.
 vm.runInContext(fs.readFileSync("build/local/detection.js","utf8"),ctx);
-const pb={event:"error",vendor:"casio",route:"CASIO",diagnostics:[
-    {code:"INVALID_FRAME",frameOffset:398923,blockIndex:0,params:{sampleRate:44100}}]};
-const bin={event:"error",vendor:"sharp",route:"SHARP S1 BIN",diagnostics:[
-    {code:"SYNCHRONIZATION_LOST",frameOffset:17487598,params:{sampleRate:44100}}]};
-const verified={...bin,diagnostics:[{code:"TRANSFER_DECODE",params:{cause:"CHECKSUM_ERROR",sampleRate:44100},frameOffset:44100}]};
-ctx.language="en";
-for(const failures of [[pb,bin],[bin,pb],[verified,{...verified,route:"SHARP OLD BIN"}]]){
-    const error=ctx.detectionFailure(failures);
-    assert(error.undetected);
-    assert.equal(error.failures.length,2);
-    assert(ctx.needsLevels(error));
-    assert.doesNotMatch(ctx.failureReport(error),/CASIO|SHARP|frame|CHECKSUM/);
+const settings={vendor:"casio",model:"PB-100",channel:"auto"};
+const replies=[];
+const detect=()=>ctx.detectRecording(settings,r=>replies.push(r),()=>{});
+detect().cancel();
+last.reply({vendor:"casio",key:"save"});
+assert.equal(replies.length,1);
+assert.equal(replies.pop().event,"cancelled");
+for(const [vendor,key,code] of [["sharp","old-basic","VENDOR_MISMATCH"],["casio","put","UNSUPPORTED_PUT"],["casio","unsupported","UNSUPPORTED_TAPE"]]){
+    detect();
+    const scanner=last;
+    scanner.reply({vendor,key});
+    assert.equal(last,scanner);
+    assert.equal(replies.pop().diagnostics[0].code,code);
 }
-for(const failures of [[pb,verified],[verified,pb]]){
-    const error=ctx.detectionFailure(failures);
-    assert.match(ctx.failureReport(error),/SHARP S1 BIN\n1\.000 s · frame 44100 · Checksum mismatch/);
-}
-assert.match(ctx.failureReport(ctx.detectionFailure([{...pb,format:"PUT"},bin])),/CASIO PUT/);
-console.log("Ambiguous signal, conflicting routes, checksum and PUT diagnostics OK");
+console.log("Probe cancellation, late reply, brand mismatch and unsupported headers OK");

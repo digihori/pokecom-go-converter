@@ -46,8 +46,8 @@ function renderContext(){
     const auto=$("autoDetect").checked;
     $("track").options[0].textContent=!auto && sharp() && !binary() ? tr("左右平均","Mix channels") : tr("自動","Auto");
     $("readHint").textContent=auto
-        ? tr("現在の設定から順に試します。SHARP BASIC のステレオは左右平均、その他はチャンネルを自動選択します。",
-             "Current settings are tried first. Stereo channels are mixed for SHARP BASIC and selected automatically for other formats.")
+        ? tr("録音元のメーカーを選んでください。SHARP BASIC のステレオは左右平均、その他はチャンネルを自動選択します。",
+             "Select the recording’s brand. Stereo channels are mixed for SHARP BASIC and selected automatically for other formats.")
         : sharp() && !binary()
         ? tr("パスワードなしの BASIC に対応します。片側だけに信号がある場合は、左または右を選んでください。","Unprotected BASIC. If only one channel has a signal, choose Left or Right.")
         : tr("ステレオ録音で復元できない場合は、左右を指定してお試しください。","For stereo recordings, try the left or right channel if automatic detection fails.");
@@ -68,9 +68,6 @@ function clearResult(){
     $("copyReport").hidden=true;
     $("segments").hidden=true;
     $("segments").open=false;
-    $("attempts").hidden=true;
-    $("attempts").open=false;
-    label("attemptText",()=>"");
     label("segmentText",()=>"");
     $("candidates").hidden=true;
     $("candidateModel").replaceChildren();
@@ -161,10 +158,6 @@ function startDecode(casioModels=null){
         $("copyReport").hidden=false;
         if (data.event!=="result") {
             if(data.event!=="cancelled") $("report").className="bad";
-            if(data.failures){
-                $("attempts").hidden=false;
-                label("attemptText",()=>data.failures.map(f=>f.route+"\n"+diagnostic(f)).join("\n\n"));
-            }
             label("report",()=>data.event==="cancelled"?tr("中止しました","Cancelled"):failureReport(data));
             return;
         }
@@ -177,11 +170,16 @@ function startDecode(casioModels=null){
         showRecording(data);
     }
     function progress(p){
+        if(p.probing){
+            $("progress").removeAttribute("value");
+            label("report",()=>tr("同期音とヘッダを確認中…","Checking sync tone and header…"));
+            return;
+        }
         if(p.totalFrames){
             $("progress").max=p.totalFrames;
             $("progress").value=p.processedFrames;
         } else $("progress").removeAttribute("value");
-        label("report",()=>(p.measuring?tr("録音レベルの確認中 ","Checking recording levels "):tr("解析中 ","Decoding "))+(p.caption?p.caption+" ("+p.attempt+"/"+p.attempts+") ":"")
+        label("report",()=>(p.measuring?tr("録音レベルの確認中 ","Checking recording levels "):tr("解析中 ","Decoding "))+(p.caption?p.caption+" ":"")
             +(p.totalFrames?Math.floor(100*p.processedFrames/p.totalFrames)+"%":"")
             +(p.channel!=null?" · ch "+(p.channel+1):"")+(p.pass!=null?tr(" · パス "," · pass ")+p.pass:""));
     }
@@ -263,8 +261,6 @@ for (const [button,target] of [["copyReport","report"],["copyResult","preview"],
     $(button).onclick=async ()=>{
         let extra="";
         if(target==="report" && result?.meta.segments) extra="\n"+JSON.stringify(result.meta.segments);
-        if(target==="report" && !$("attempts").hidden)
-            extra="\n\n"+tr("詳細診断","Diagnostic details")+"\n"+$("attemptText").textContent;
         try {
             await navigator.clipboard.writeText($(target).textContent+extra);
             clearTimeout(noticeTimer);

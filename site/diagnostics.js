@@ -131,6 +131,9 @@ const diagnosticMessages = {
     INTERNAL_ERROR:["エンジン内部でエラーが発生しました","Internal engine error."]
 };
 Object.assign(diagnosticMessages,{
+    VENDOR_MISMATCH:["同期音が選択したメーカーと一致しません。メーカーの設定を確認してください。","The sync tone does not match the selected brand. Check the brand setting."],
+    HEADER_NOT_RECOGNIZED:["同期音の後のヘッダを認識できません。機種とデータ種別が分かる場合は自動判別を外してください。","Could not recognize the header after the sync tone. If you know the model and data type, turn off automatic detection."],
+    UNSUPPORTED_TAPE:["未対応のテープ形式です。","Unsupported tape format."],
     NO_SIGNAL:["カセット信号を検出できません。","No cassette signal detected."],
     INVALID_FRAME:["信号フレームが不正です。","Invalid signal frame."],
     INVALID_CASSETTE:["カセットのデータ構成を読み取れません。","Invalid cassette data structure."],
@@ -217,14 +220,5 @@ function levelReport(levels){
 }
 
 function failureReport(data){
-    if(!data.undetected || data.diagnostics?.length)
-        return (data.route?data.route+"\n":"")+diagnostic(data);
-    return [
-        tr("録音形式を判別できませんでした。","Could not identify the recording format."),
-        tr("対応形式の録音かどうか、録音レベル、先頭の同期音を確認してください。",
-           "Check that the format is supported, the recording level is adequate and the leading sync tone is present."),
-        tr("メーカーや機種が分かる場合は、自動判別を解除して機種とデータ種別を指定し、もう一度お試しください。",
-           "If you know the device, turn off automatic detection, select the brand, model and data type, then try again."),
-        ...levelReport(data.levels||[])
-    ].join("\n");
+    return (data.route?data.route+"\n":"")+diagnostic(data);
 }

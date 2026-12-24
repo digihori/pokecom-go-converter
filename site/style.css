@@ -267,6 +267,3 @@ body.sharp .output{align-self:start}
 }
 @media(max-width:420px){.dialogTop{top:-13px}}
 @media(max-width:365px){#segments{float:none}}
-#attempts{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0}
-#attempts summary{cursor:pointer;min-height:40px;padding:9px 0;color:var(--green)}
-#attemptText{font:12px/1.65 monospace;max-height:42vh;overflow:auto;margin-top:8px}

@@ -49,6 +49,9 @@ module.exports = async function testLanguage(page) {
     await select("vendor","sharp");
     await el("recording").setInputFiles({name:"録音.wav",mimeType:"audio/wav",buffer:require("node:fs").readFileSync(await download.path())});
     await el("decode").click();
+    await el("report").filter({hasText:"VENDOR_MISMATCH"}).waitFor();
+    await select("vendor","casio");
+    await el("decode").click();
     await el("recovered").waitFor();
     assert.match(await el("detected").innerText(),/CASIO SAVE BASIC/);
     assert.equal(await el("candidateModel").locator("option").count(),2);

@@ -15,6 +15,12 @@ module.exports=async function testDetection(page){
     }
     await el("readWav").check();
     await select("vendor","casio");
+    await el("recording").setInputFiles({name:"wrong.wav",mimeType:"audio/wav",buffer:Buffer.from(core.encodeBasic("pc-1261","TEST","10 END"))});
+    await el("decode").click();
+    await el("report").filter({hasText:"VENDOR_MISMATCH"}).waitFor();
+    assert.equal(await el("vendor").inputValue(),"casio");
+    assert(!await el("recovered").isVisible());
+    await select("vendor","sharp");
     await detect(core.encodeBasic("pc-1261","TEST",'10 CHAIN "T"'),"SHARP S1 BASIC");
     assert((await models()).includes("pc-1261"));
     assert(!(await models()).includes("pc-1350"));
@@ -66,5 +72,5 @@ module.exports=async function testDetection(page){
     await el("decode").click();
     await el("candidates").waitFor();
     assert.match(await el("detected").innerText(),/OLD BASIC/);
-    console.log("Cross-vendor detection, OLD/S1/S2/BIN, candidate filtering, manual override OK");
+    console.log("Brand mismatch, OLD/S1/S2/BIN, candidate filtering, manual override OK");
 };

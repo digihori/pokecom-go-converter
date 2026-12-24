@@ -139,7 +139,7 @@ module.exports = async function integration(page) {
         await el("readWav").check();
         await el("autoDetect").check();
         for(const {name,path,model,kind,format,sha} of sharp){
-            await select("vendor","casio");
+            await select("vendor","sharp");
             await el("recording").setInputFiles(path);
             await el("decode").click();
             await page.waitForFunction(()=>document.getElementById("cancel").disabled,null,{timeout:60000});
