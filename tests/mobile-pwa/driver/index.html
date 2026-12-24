@@ -1,0 +1,119 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{font:16px system-ui;color:#006c60}iframe{width:100%;height:65vh;border:0}</style>
+<strong id="status">PWA ローカル試験</strong><pre id="log"></pre>
+<script>
+(async()=>{
+const log=document.querySelector('#log'),offline=location.search.includes('offline');
+let step='start';
+const delay=n=>new Promise(r=>setTimeout(r,n));
+async function wait(fn,name){
+ step=name;
+ for(let i=0;i<200;i++){if(await fn())return;await delay(40)}
+ throw Error(name);
+}
+function check(ok,name){if(!ok)throw Error(name)}
+async function report(msg){
+ log.textContent+=msg+'\n';
+ for(let n=0;n<45;n++){
+   try{if((await fetch('/log/'+encodeURIComponent(msg),{cache:'no-store'})).ok)return}catch{}
+   await delay(600);
+ }
+}
+async function reachable(){try{await fetch('/ping?t='+Date.now(),{cache:'no-store'});return true}catch{return false}}
+function frame(){
+ const f=document.createElement('iframe');f.src='/app/';document.body.append(f);return f;
+}
+const cacheName=async()=> (await caches.keys()).filter(k=>k.startsWith('pokecom-go-converter-'));
+const expected='pokecom-go-converter-c6cdb801bd794b7eafd49e33';
+try{
+ check(isSecureContext && navigator.serviceWorker,'insecure');
+ if(!offline){
+  await report('ready_'+innerWidth);
+  const shell=await navigator.serviceWorker.register('./sw.js');
+  await navigator.serviceWorker.ready;
+  await wait(()=>navigator.serviceWorker.controller,'shell');
+ }else{
+  check(!await reachable(),'serverStillOnline');
+  check(navigator.serviceWorker.controller?.scriptURL.endsWith('/driver/sw.js'),'shellRestart');
+ }
+ let f=frame();
+ const $=id=>f.contentDocument?.getElementById(id);
+ const ready=()=>!!$('download')?.hasAttribute('href');
+ const registration=()=>navigator.serviceWorker.getRegistration('/app/');
+ if(!offline){
+  await wait(async()=>ready() && $('saveLocal') && (await registration())?.active?.state==='activated','old');
+  const reg=await registration();
+  const old=(await cacheName())[0];
+  check(old?.endsWith('22c1b40168f00b23e15b4624'),'oldHash');
+  check((await (await caches.open(old)).keys()).length===33,'oldSize');
+  $('source').value='10 PRINT "PWA TEST"';
+  $('source').dispatchEvent(new Event('input'));
+  $('saveLocal').click();
+  await wait(ready,'oldEncode');
+  const snapshot=()=>new Promise((resolve,reject)=>{
+   const req=indexedDB.open('pokecom-converter');
+   req.onsuccess=()=>{const db=req.result;const r=db.transaction('programs').objectStore('programs').getAll();r.onsuccess=()=>{resolve(r.result);db.close()};r.onerror=reject}; req.onerror=reject;
+  });
+  const items=await snapshot();
+  check(items.some(x=>x.saved && x.source.includes('PWA TEST')),'legacySave');
+  await report('old33');
+  await fetch('/broken');
+  step='faultUpdate';
+  await reg.update().catch(()=>{});
+  await wait(()=>!reg.installing,'failureEnd');
+  check(!reg.waiting && reg.active && (await cacheName()).includes(old),'rollback');
+  f.remove(); f=frame();
+  await wait(()=>ready() && $('saveLocal') && $('source').value.includes('PWA TEST'),'oldReopen');
+  await report('rollbackOK');
+  await fetch('/current');
+  await wait(()=>!reg.installing,'retry');
+  await reg.update();
+  await wait(()=>reg.waiting && !$('updateNotice').hidden && ready(),'notice');
+  await report('waiting');
+  $('apply').click();
+  await wait(()=>ready() && $('decodeVendor') && !$('saveLocal'),'new');
+  check(!$('source').value.includes('PWA TEST'),'restored');
+  check(items.some(x=>x.saved) && (await snapshot()).some(x=>x.saved && x.source.includes('PWA TEST')),'lost');
+  await wait(async()=>JSON.stringify(await cacheName())===JSON.stringify([expected]),'cleanup');
+  check((await (await caches.open(expected)).keys()).length===35,'size');
+  await report('current35_legacyOK');
+  f.remove();
+  await fetch('/cut');
+  await delay(500);
+  location.replace('/driver/?offline');
+  return;
+ }
+ await wait(()=>ready() && $('decodeVendor'),'restart');
+ check(f.contentWindow.navigator.serviceWorker.controller?.scriptURL.endsWith('/app/sw.js'),'control');
+ const cache=await caches.open(expected);
+ check((await cache.keys()).length===35,'assets');
+ const change=(id,value)=>{ $(id).value=value; $(id).dispatchEvent(new Event('change')) };
+ async function test(vendor){
+  $('makeWav').click();
+  change('vendor',vendor);
+  if(vendor==='sharp')change('model','pc-1245');
+  $('sample').click();await wait(ready,vendor+'Encode');
+  const text=$('source').value.trim();
+  const wav=await (await fetch($('download').href)).blob();
+  check(wav.size>100,vendor+'Wav');
+  $('readWav').click();
+  change('decodeVendor',vendor);
+  const dt=new DataTransfer();
+  dt.items.add(new File([wav],'TEST.wav',{type:'audio/wav'}));
+  $('recording').files=dt.files;
+  $('recording').dispatchEvent(new Event('change'));
+  $('decode').click();
+  await wait(()=>$('cancel').disabled,vendor+'Decode');
+  check(!$('recovered').hidden && $('preview').textContent.replace(/\s/g,'')===text.replace(/\s/g,''),vendor+'Text');
+ }
+ await test('casio');await test('sharp');
+ $('makeWav').click();change('kind','bin');
+ const dt=new DataTransfer();dt.items.add(new File(['C200 01 02 03 04'],'TEST.dmp'));
+ $('binaryFile').files=dt.files;$('binaryFile').dispatchEvent(new Event('change'));
+ await wait(()=>ready() && $('address').value==='C200','dmp');
+ check(!await reachable(),'reconnectedEarly');
+ await report('offline35_casio_sharp_dmp_OK');
+ await report('PASS');
+}catch(e){await report('FAIL_'+step+'_'+String(e.message).replace(/[^a-zA-Z0-9]/g,'_').slice(0,90))}
+})();
+</script>
