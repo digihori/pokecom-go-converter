@@ -2,7 +2,7 @@
 
 CASIO・SHARPのポケットコンピュータ向けに、ブラウザ内でBASICやマシン語とカセット音声を相互変換するためのプロジェクトです。
 
-現在は新版の設計・画面検討段階です。[公開中のCASIO版](https://pokecom-go-converter.pages.dev/) は引き続き [pokecom-go-pb](https://github.com/digihori/pokecom-go-pb/tree/main/web-converter) で管理します。
+[新版のローカル統合版を試す](docs/local.md)。CASIO・SHARP ともに確定版エンジンを使用しています。[全体の進捗と残作業](docs/integration.md#全体進捗)を参照してください。[公開中のCASIO版](https://pokecom-go-converter.pages.dev/) は引き続き [pokecom-go-pb](https://github.com/digihori/pokecom-go-pb/tree/main/web-converter) で管理します。
 
 ## 開発の入口
 

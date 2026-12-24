@@ -1,0 +1,25 @@
+--- a/site/sharp-worker.mjs
++++ b/site/sharp-worker.mjs
+@@ -21,9 +21,20 @@
+             // The accelerated 16-bit path stages at most 65536 frames internally.
+             // Batch four consecutive reads, still at most 1 MiB of stereo input.
+             const limit=decoder.accelerated ? 262144 : 65536;
+-            for (const [first,n] of slices(totalFrames,blockAlign,limit)) {
+-                const bytes=await pcm.read(first,n);
++            const ranges=slices(totalFrames,blockAlign,limit);
++            let part=ranges.next(), pending;
++            while (!part.done) {
++                const [first,n]=part.value;
++                const bytes=await (pending ?? pcm.read(first,n));
+                 signal.throwIfAborted();
++                part=ranges.next();
++                // Only one extra owned slice. Observe rejection even when feed
++                // fails or cancellation prevents consuming the next promise.
++                if (decoder.direct && !part.done) {
++                    pending=pcm.read(...part.value);
++                    pending.catch(()=>{});
++                }
++                signal.throwIfAborted();
+                 decoder.feed(bytes,first);
+                 // feed is synchronous and read returns an owned slice. Release its storage
+                 // without waiting for GC on browsers supporting ArrayBuffer transfer.

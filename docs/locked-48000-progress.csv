@@ -1,0 +1,12 @@
+event,elapsed_ms,processed_frames,audio_minutes,hidden
+start,0,0,0.0,False
+progress,606,35110278,12.191,False
+progress,1008,70744590,24.564,False
+progress,1423,105854868,36.755,False
+progress,1839,141489180,49.128,False
+progress,2256,177123492,61.501,False
+progress,2567,211709736,73.51,False
+progress,4544,246819968,85.701,False
+progress,6520,281668096,97.801,False
+progress,8600,316516224,109.901,False
+PASS,9018,345600000,120.0,False

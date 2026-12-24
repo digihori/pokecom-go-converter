@@ -1,0 +1,78 @@
+--- direct.c
++++ direct.c
+@@ -16,10 +16,17 @@
+ static void fail(int code,int frame) {
+     if (!fault) { fault=code; where=frame; }
+ }
++// S1 BIN has 19 header bytes, a check byte between 120-byte blocks
++// and FF FF plus the final check byte. Kotlin still verifies all of these.
++static int expected, complete, carrier, transients;
+ static void commit(void) {
+     if (count>=CAPACITY) {fail(3,start);return;}
+     offsets[count]=start;
+     raw[count++]=bits;
++    if (count==19 && raw[0]==0x67) {
++        int minusOne=raw[16]*256+raw[17];
++        expected=19+minusOne+1+minusOne/120+3;
++    }
+     bits=units=0;
+ }
+ static void bit(int value,int first) {
+@@ -31,10 +38,26 @@
+     } else if (units==5 || units>=11) {
+         if (!value) fail(1,start);
+     } else bits|=value<<(units<5?units-1:units-3);
+-    if (++units==16) commit();
++    ++units;
++    if (units==13 && count+1==expected) {
++        // The existing minimum stop length is sufficient for the final byte.
++        commit();
++        complete=1;
++    } else if (units==16) commit();
+ }
+ static int firstPulse;
+ static void interval(int end,int rate) {
++    if (complete) {
++        // Allow up to 12 more 4 kHz bit periods (3 nominal stop bits
++        // plus the extended carrier), then sparse switch-off transients.
++        // Reject data pulses, sustained tones and a second recording.
++        int width=end-edge;
++        if (width>16) {
++            if (++transients>8) fail(3,edge);
++        } else if (transients || width*24000<rate*2 ||
++                   width*16000>=rate*3 || ++carrier>192) fail(3,edge);
++        return;
++    }
+     // 4 kHz and 2 kHz carriers: half periods of rate/8000 and rate/4000.
+     if (end-edge>16) { if (locked) fail(1,edge); leader=0; return; }
+     int ticks=(end-edge)*8000;
+@@ -57,17 +80,19 @@
+     }
+ }
+ static void tail(int rate) {
++    if (complete) { polarity=0; return; }
+     if (locked) {
+         // A final half cycle has no following opposite edge.
+         interval(lastActive+1,rate);
+         if (pulses || (units && units<13)) fail(2,units?start:edge);
+         else if (units) commit();
+-        ended=1;
++        ended=!complete;
+     }
+     polarity=leader=locked=0;
+ }
+ static void accept(int pos,int sign,int rate) {
+     if (polarity && pos-lastActive>16) tail(rate);
++    if (complete && !polarity && ++transients>8) fail(3,pos);
+     if (ended) { fail(3,pos);return; }
+     if (sign!=polarity) {
+         if (polarity) interval(pos,rate);
+@@ -216,7 +241,7 @@
+                 continue;
+             }
+         }
+-        while (i+128<=n && !fault && polarity && first+i-lastActive<=16 &&
++        while (i+128<=n && !fault && !complete && count+1!=expected && polarity && first+i-lastActive<=16 &&
+                strong128(input+i*channels,channels,channel,first+i,rate))
+             i+=128;
+         if (fault || i+8>n) break;

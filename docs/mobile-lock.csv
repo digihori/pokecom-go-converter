@@ -1,0 +1,14 @@
+event,elapsed_ms,processed_frames,hidden
+lock-start,0,0,false
+progress,3193,5963148,false
+progress,6209,11795229,false
+progress,9329,17692839,false
+hidden,9845,18479187,true
+visible,37795,19920825,false
+progress,39664,23459391,false
+progress,42681,29225943,false
+progress,45904,35123553,false
+progress,49648,41021163,false
+progress,53497,46918773,false
+progress,57449,52816383,false
+PASS,60261,57600000,false

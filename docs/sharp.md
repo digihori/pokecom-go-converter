@@ -1,5 +1,8 @@
 # SHARP担当の作業票
 
+現行版は [s3-bin-1 確定記録](sharp-frozen.md) を参照。以下は確定前の作業記録。
+
+
 [入口](README.md) · [製品仕様](product.md) · [逐次処理](streaming.md) · [契約](contract.md) · [引き継ぎ](integration.md)
 
 対象は digihori/pokecom-go-plus。調査基準 b1abe5c。2026-12-21の確認時に DesktopWavOperation.kt などに未コミット変更あり。最初に AGENTS.md と git status --short を確認し、作業ツリーとHEADの差を区別する。既存編集を巻き戻したり成果物に混入させたりしない。

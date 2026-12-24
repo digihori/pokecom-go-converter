@@ -1,0 +1,85 @@
+const assert = require("node:assert/strict");
+module.exports = async function testLanguage(page) {
+    const el = id=>page.locator("#"+id);
+    const select = (id,value)=>el(id).selectOption(value);
+    const widthCheck = async ()=>{
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    };
+    assert.equal(await page.locator("html").getAttribute("lang"),"ja");
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await el("source").fill('10 PRINT "ABC"\n20 END');
+    await page.waitForSelector("#download[href]");
+    async function previewAt(width,name){
+        await page.setViewportSize({width,height:900});
+        await page.evaluate(()=>new Promise(done=>{window.scrollTo(0,0);requestAnimationFrame(()=>requestAnimationFrame(()=>done()));}));
+        await page.screenshot({path:`build/${name}.png`,fullPage:true});
+    }
+    if(process.env.UI_PREVIEW) for(const width of [390,1280]) await previewAt(width,`ja-${width}`);
+    const source=await el("source").inputValue(), wav=await el("download").getAttribute("href");
+    await select("language","en");
+    assert.equal(await page.locator("html").getAttribute("lang"),"en");
+    assert.equal(await el("source").inputValue(),source);
+    assert.equal(await el("download").getAttribute("href"),wav);
+    assert.equal(await el("status").innerText(),"✓ Ready");
+    assert.equal(await el("play").getAttribute("aria-label"),"Play");
+    for (const width of [320,390,820,1280]) {
+        await page.setViewportSize({width,height:900});
+        await widthCheck();
+        await page.evaluate(()=>new Promise(done=>{
+            window.scrollTo(0,0);
+            requestAnimationFrame(()=>requestAnimationFrame(()=>done()));
+        }));
+        if(process.env.UI_PREVIEW) await page.screenshot({path:'build/en-'+width+'.png',fullPage:true});
+    }
+    await el("help").click();
+    await page.getByText("Offline use",{exact:true}).waitFor();
+    await page.keyboard.press("Escape");
+    await el("browse").click();
+    await page.getByText("Delete",{exact:true}).first().waitFor();
+    await page.keyboard.press("Escape");
+    await el("saved").filter({hasText:"Draft saved"}).waitFor();
+    await page.reload();
+    await page.getByText("✓ Ready offline",{exact:true}).waitFor();
+    await page.getByText("Draft restored",{exact:true}).waitFor();
+    assert.equal(await el("source").inputValue(),source);
+    const [download]=await Promise.all([page.waitForEvent("download"),el("download").click()]);
+    await el("readWav").check();
+    await el("decode").click();
+    assert.equal(await el("report").innerText(),"Choose a WAV file.");
+    await select("vendor","sharp");
+    await el("recording").setInputFiles({name:"録音.wav",mimeType:"audio/wav",buffer:require("node:fs").readFileSync(await download.path())});
+    await el("decode").click();
+    await el("recovered").waitFor();
+    assert.match(await el("detected").innerText(),/CASIO SAVE BASIC/);
+    assert.equal(await el("candidateModel").locator("option").count(),2);
+    await select("candidateModel","PB-110");
+    await el("recovered").waitFor();
+    assert.equal(await el("model").inputValue(),"PB-110");
+    await select("candidateModel","PB-100");
+    await el("recovered").waitFor();
+    const preview=await el("preview").textContent();
+    assert.match(preview,/ABC/);
+    assert.match(await el("report").innerText(),/segments/);
+    await el("segments").locator("summary").click();
+    assert.match(await el("segmentText").innerText(),/frames/);
+    await el("segments").locator("summary").click();
+    await select("language","auto");
+    assert.equal(await page.locator("html").getAttribute("lang"),"ja");
+    assert.match(await el("report").innerText(),/区間/);
+    assert.equal(await el("preview").textContent(),preview);
+    assert.equal(await el("recording").evaluate(input=>input.files[0].name),"録音.wav");
+    await page.setViewportSize({width:390,height:844});
+    await widthCheck();
+    if(process.env.UI_PREVIEW) await page.screenshot({path:'build/ja-reader.png',fullPage:true});
+    await el("toResult").click();
+    assert(await el("recovered").evaluate(e=>e===document.activeElement));
+    if(process.env.UI_PREVIEW) await previewAt(1280,"ja-reader-desktop");
+    await page.setViewportSize({width:390,height:844});
+    await el("makeWav").check();
+    await page.waitForSelector("#download[href]");
+    await el("toPlayer").click();
+    assert(await el("play").evaluate(e=>e===document.activeElement));
+    await el("source").fill("10 END");
+    await page.waitForSelector("#download[href]");
+    console.log("Offline language switch, editor, player, help, library, recovery and responsive widths OK");
+};

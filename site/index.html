@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; media-src blob:; worker-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="theme-color" content="#006c60">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Pokecom GO Converter</title>
+<link rel="stylesheet" href="style.css">
+<script src="versions.js" defer></script>
+<script src="language.js" defer></script>
+<script src="client.js" defer></script>
+<script src="diagnostics.js" defer></script>
+<script src="detection.js" defer></script>
+<script src="app.js" defer></script>
+<script src="offline.js" defer></script>
+<script src="workspace.js" defer></script>
+<header><div class="wrap bar">
+<h1 class="brand"><svg viewBox="0 0 40 36" width="39" aria-hidden="true"><rect x="0" y="1" width="40" height="34" rx="9" fill="#006c60"/><path d="M7 18h4l2-7 4 15 4-19 4 21 3-14 2 4h4" fill="none" stroke="white" stroke-linejoin="round" stroke-width="2.3"/></svg>Pokecom GO <span>Converter</span></h1>
+<div class="tools">
+<select id="language" aria-label="表示言語" data-label="Language"><option value="auto" data-en="Auto">自動</option><option value="ja" lang="ja">日本語</option><option value="en" lang="en">English</option></select>
+<button id="help" aria-label="使い方" data-label="Help"><b aria-hidden="true">?</b><span data-en="Help">使い方</span></button></div></div></header>
+<main class="wrap">
+<div class="intro">
+<fieldset id="direction">
+<legend class="sr"><span data-en="Conversion">変換モード</span></legend>
+<label><input type="radio" name="direction" id="makeWav" value="encode" checked><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h3l2-6 4 13 3-15 3 12 2-4h3"/></svg><span data-en="Create WAV">WAV 作成</span></span></label>
+<label><input type="radio" name="direction" id="readWav" value="decode"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0M6 11h2l1-4 3 7 1-3h2"/></svg><span data-en="Decode WAV">WAV 解析</span></span></label>
+</fieldset>
+<label><span data-en="Brand">メーカー</span><select id="vendor"><option value="casio">CASIO</option><option value="sharp">SHARP</option></select></label>
+<label><span data-en="Model">対象機種</span><select id="model"><option>PB-100</option><option>PB-110</option></select></label>
+<label><span data-en="Data type">データ</span><select id="kind"><option value="basic">BASIC</option><option value="bin" disabled>BIN</option></select></label>
+</div>
+<div id="updateNotice" hidden><span data-en="An update is available.">新しいバージョンがあります。</span><button class="outline" id="apply"><span data-en="Save draft and update">下書きを保存して更新</span></button></div>
+<div hidden id="reader">
+<section class="card inputPanel">
+<h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h3l2-6 4 13 3-15 3 12 2-4h3"/></svg><span data-en="Recover from a recording">録音から復元</span></h2>
+<label class="detectMode"><input type="checkbox" id="autoDetect" checked><span data-en="Detect brand, format and data type">メーカー・形式・データ種別を自動判別</span></label>
+<p class="hint" id="readHint"></p>
+<div class="settings">
+<label><span data-en="WAV file">WAV ファイル</span><span class="picker"><input type="file" accept=".wav,audio/wav" id="recording"><span aria-hidden="true" data-en="Choose file">ファイルを選択</span><span aria-hidden="true" id="recordingName"></span></span></label>
+<label><span data-en="Channel">チャンネル</span><select id="track"><option value="auto" data-en="Auto">自動</option><option value="0" data-en="Left">左</option><option value="1" data-en="Right">右</option></select></label>
+</div>
+<div class="actions"><button class="outline" id="decode"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"/></svg><span data-en="Decode recording">解析して復元</span></button><button class="jump" id="toResult" hidden><span data-en="View result ↓">復元結果へ ↓</span></button><button class="outline" id="cancel" hidden disabled><span data-en="Cancel">中止</span></button>
+<progress aria-label="解析の進捗" data-label="Decoding progress" hidden id="progress"></progress></div>
+<pre id="report" role="status"></pre>
+<details hidden id="attempts"><summary><span data-en="Diagnostic details">詳細診断</span></summary>
+<p><span data-en="Each entry shows what a decoder reported. It does not identify the recording device.">各経路で試した結果です。録音元の機種を示すものではありません。</span></p>
+<pre id="attemptText"></pre></details>
+<section hidden id="candidates">
+<h3 id="detected"></h3>
+<label><span data-en="Model for preview">プレビュー機種</span><select id="candidateModel"></select></label>
+<p class="hint" id="candidateHint"></p>
+</section>
+<details hidden id="segments"><summary><span data-en="Segment details">区間の詳細</span></summary><pre id="segmentText"></pre></details>
+<div class="actions"><button hidden id="copyReport"><span data-en="Copy diagnostics">診断をコピー</span></button></div>
+</section>
+<section class="card" hidden id="recovered" tabindex="-1" aria-labelledby="resultTitle">
+<div class="row"><h2 id="resultTitle"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h11l5 5v13H4zM14 3v6h6M8 13h8m-8 4h5"/></svg><span data-en="Recovered data">復元結果</span></h2><label id="range" hidden><span data-en="Byte offset">先頭からの位置</span><input type="number" min="0" id="offset" value="0"></label></div>
+<pre id="preview" tabindex="0"></pre>
+<div class="actions"><button id="saveResult" class="outline">保存</button><button id="copyResult"><span data-en="Copy preview">表示をコピー</span></button>
+<button id="editResult"><span data-en="Use in WAV editor">作成画面に渡す</span></button></div>
+</section></div>
+<div class="layout" id="writer">
+<section class="card editor">
+<div hidden id="binary"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h6v6H3zM15 4h2v6m-2 0h4M5 14h2v6m-2 0h4m5-6h6v6h-6z"/></svg><span data-en="Binary file">マシン語 BIN</span></h2><span class="picker"><input aria-label="BIN ファイル" data-label="BIN file" type="file" id="binaryFile" accept=".bin"><span aria-hidden="true" data-en="Choose file">ファイルを選択</span><span aria-hidden="true" id="binaryFileName"></span></span>
+<label><span data-en="Start address (hex)">開始番地（16進）</span><input id="address" type="text" value="8000" maxlength="4"></label>
+<pre id="binaryInfo"></pre>
+<pre hidden id="binaryPreview" tabindex="0" aria-label="先頭のバイト列" data-label="First bytes"></pre></div>
+<div class="row"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg><span data-en="BASIC source">BASIC ソース</span></h2><button id="open" class="outline"><svg viewBox="0 0 24 24"><path d="M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8Z"/></svg><span data-en="Open file">ファイルを開く</span></button>
+<input hidden type="file" id="file" accept=".bas,.txt,text/plain"></div>
+<div class="tabs"><span id="filename">SAMPLE.bas</span><div><button id="sample"><span data-en="Sample">サンプル</span></button><button id="clear"><span data-en="Clear">クリア</span></button></div></div>
+<div id="paper"><pre id="numbers" aria-hidden="true"></pre><textarea aria-label="BASICソースコード" data-label="BASIC source code" id="source" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off" data-placeholder="Type BASIC here or drop a .bas file" placeholder="ここにBASICを入力、または .bas ファイルをドロップ"></textarea></div>
+<div class="foot"><span id="count">—</span><span id="saved" role="status"></span></div>
+<div class="library"><button id="saveLocal"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h13l4 4v14H3V3h1M7 3v6h9V3M7 21v-8h10v8"/></svg><span data-en="Save locally">端末に保存</span></button><button id="browse"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v16M9 4v16m5-15 5 15"/></svg><span data-en="Library">保存一覧</span></button><button id="export"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-en="Download BAS">BAS を保存</span></button></div>
+<div id="check" role="status"><strong id="status">チェック中…</strong><span id="steps"></span><meter min="0" max="544" value="0" aria-label="使用ステップ" data-label="Steps used" id="meter"></meter><div id="error"></div><button id="copyError" hidden><span data-en="Copy diagnostics">診断をコピー</span></button></div>
+<button id="toPlayer" class="jump" hidden><span data-en="Play or download ↓">再生・ダウンロードへ ↓</span></button>
+</section>
+<section class="card output">
+<div class="row"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11M8 4h4v4H8zM14 10h4v4h-4zM6 16h4v4H6z"/></svg><span data-en="WAV settings">WAV 設定</span></h2><span id="formatBadge"></span></div>
+<div class="settings">
+<label class="memory"><span data-en="Memory">メモリ</span><select id="memory"><option value="544" data-en="Standard · 544 steps">標準 · 544 ステップ</option><option value="1568" data-en="Expanded · 1568 steps">拡張 · 1568 ステップ</option></select></label>
+<fieldset><legend><span data-en="Save mode">保存形式</span></legend><div class="mode"><label><input type="radio" name="mode" id="single" checked><span>SAVE</span></label><label><input type="radio" name="mode" id="all"><span>SAVE A</span></label></div></fieldset>
+<label><span data-en="Bank">対象バンク</span><select id="bank"><option value="0">P0</option></select></label>
+<label class="wide"><span data-en="Tape name">テープ名</span><small>半角英数字・最大8文字</small><input id="name" type="text" value="SAMPLE" maxlength="8" autocapitalize="characters" spellcheck="false"></label>
+</div>
+<p hidden id="sharpNote"><span data-en="Tested with synthetic audio only. Check the available memory on your device.">合成試験版 · 実機未確認。機種ごとの空き容量を確認してください。</span></p><p id="warning" hidden><span data-en="LOAD A overwrites all banks.">LOAD A は全バンクを上書きします。</span></p>
+<div class="deck">
+<svg viewBox="0 0 144 92" class="tape" aria-hidden="true">
+<defs><g id="wheel"><circle r="10" fill="#192b33"/><circle r="7" fill="none" stroke="#eff1dc" stroke-width="3" stroke-dasharray="4 3.33"/></g></defs>
+<rect x="1" y="1" width="142" height="90" rx="7" fill="#101c23" stroke="#72838c"/>
+<rect x="8" y="8" width="128" height="60" rx="4" fill="#f3ecd7"/>
+<path d="M8 28H136V62H8Z" fill="#27b39b"/><path d="M8 53H136V58H8Z" fill="#ffd362"/><path d="M8 58H136V63H8Z" fill="#f17d50"/>
+<text id="tapeName" x="15" y="22" font-size="11" font-weight="bold" font-family="monospace"></text><path d="M83 17h45m-45 4h45" stroke="#38494d"/>
+<rect x="24" y="30" width="96" height="27" rx="13" fill="#24333a"/>
+<use href="#wheel" x="40" y="43.5"/><use href="#wheel" x="104" y="43.5"/>
+<rect x="55" y="38" width="34" height="11" rx="3" fill="#a6b3b2"/><path d="M63 38v11m18 0V38" stroke="#514538" stroke-width="10"/>
+<path d="M21 90l6-17h90l6 17" stroke="#62727b" fill="#2f4149"/><g fill="#0e171c"><circle cx="39" cy="83" r="4"/><circle cx="105" cy="83" r="4"/><circle cx="56" cy="81" r="3"/><circle cx="88" cy="81" r="3"/></g></svg>
+<div class="player"><div class="row"><strong id="wavname">WAV</strong><span id="size"></span></div>
+<div class="transport"><button id="play" aria-label="再生" data-label="Play" disabled>▶</button><input type="range" aria-label="再生位置" data-label="Playback position" id="seek" min="0" max="1" value="0" step="0.01" disabled><time id="time">0:00</time></div>
+<div class="spec">22.05 kHz · 8 bit · Mono · 正弦波</div></div>
+</div>
+<a id="download" class="primary" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-en="Download WAV">WAV をダウンロード</span></a>
+<p class="playNote"><span data-en="Remove earphones and check the volume before playback.">再生前にイヤホンを耳から外し、音量を確認してください。</span></p>
+</section></div>
+<div id="notice" role="status"></div>
+<footer><span id="offline" role="status"></span><button id="install" hidden><span data-en="Install">インストール</span></button><br><span data-en="Files are read and converted locally in this browser.">ファイルの読み込みと変換は、このブラウザ内で完結します。</span></footer>
+</main>
+<dialog id="library" aria-labelledby="libraryTitle"><div class="row dialogTop"><h2 id="libraryTitle"><span data-en="Local programs">この端末のプログラム</span></h2><form method="dialog"><button><span data-en="Close">閉じる</span></button></form></div><div id="entries"></div></dialog>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="row dialogTop"><h2 id="guideTitle"><span data-en="Help">使い方</span></h2><form method="dialog"><button aria-label="閉じる" data-label="Close">×</button></form></div><p><span data-en="Choose a model, data type and conversion. To recover a program, choose Decode WAV, select a recording and save the result or send it to the WAV editor.">機種とデータを選び、変換モードを切り替えます。WAV 解析では録音を選び、復元結果を保存するか作成画面に渡します。</span></p>
+<p><span data-en="Auto detection tries the current settings first. The tape may match several models. Choose the original model to review the result. Turn off detection to use only the selected settings.">自動判別では現在の設定を優先します。複数の機種に対応する録音は、録音元の機種を選んで復元内容を確認してください。自動判別を外すと指定した条件だけで解析します。</span></p>
+<h3><span data-en="Reading diagnostics">診断の見方</span></h3>
+<p><span data-en="Source rows count from the top of the editor. BASIC numbers refer to program lines. Recording positions are measured from the start of the WAV.">ソースの行数はエディターの先頭から数えます。BASIC の番号はプログラムの行番号です。録音の位置は WAV の先頭からの経過時間で表示します。</span></p>
+<p><span data-en="If decoding fails, the app may reread the recording to check channel peaks. A low peak or repeated full-scale samples can suggest a recording issue. These readings alone cannot identify the cause.">復元に失敗した場合は、録音を再度読み込んで左右のピークを調べることがあります。ピークが低い場合や上限・下限が続く場合は録音レベルを確認してください。測定値だけでは原因を特定できません。</span></p>
+<h3>SHARP</h3><p><span data-en="Use unprotected BASIC. For stereo recordings, choose a channel or mix both. PC-1245 supports OLD BIN in both directions. For BIN creation, enter the start address in hexadecimal.">パスワードなしの BASIC に対応します。ステレオ録音は左右平均または片側を選べます。PC-1245 の OLD BIN は作成・復元に対応します。BIN の作成時は開始番地を16進で入力してください。</span></p>
+<h3>CASIO</h3><ol><li><span data-en="Paste BASIC or open a UTF-8 or Shift_JIS file up to 64 KiB.">BASIC を貼り付けるか、UTF-8 または Shift_JIS のファイルを開きます。上限は64 KiBです。</span></li>
+<li><span data-en="Choose the model and memory size. SAVE writes one bank. SAVE A writes all banks from [P0] to [P9]. Source without a bank heading goes into P0.">機種とメモリを選びます。SAVE は選択した1バンク、SAVE A は [P0]〜[P9] の全バンクを保存します。見出しのないソースは P0 に入ります。</span></li>
+<li><span data-en="The WAV is created automatically after validation. Run LOAD or LOAD A on your device before playback. LOAD A overwrites all banks.">チェックが通ると自動変換されます。実機で LOAD または LOAD A を実行してから再生してください。LOAD A は全バンクを置き換えます。</span></li></ol><p><span data-en="Remove your earphones and check the volume before playback. The step count excludes extra variable storage.">音量に注意し、イヤホンを耳から外して再生してください。ステップ数には変数の拡張領域を含みません。</span></p>
+<h3><span data-en="Offline use">オフラインで使う</span></h3><p><span data-en="Once you see “Ready offline”, add the app to your home screen from Safari’s Share menu on iPhone or Chrome’s menu on Android. Open it from the icon while online and check for the same message.">「オフライン利用可」と表示されたら、iPhoneはSafariの共有メニュー、AndroidはChromeのメニューからホーム画面に追加できます。追加後はアイコンからオンラインで一度起動し、同じ表示を確認してください。</span></p><p><span data-en="Drafts and library items are stored in this browser. Clearing site data removes them. Download important programs as .bas files too.">下書きと保存一覧はこのブラウザ内にだけ保存されます。サイトデータの削除などで消えるため、大切なソースは .bas でも保存してください。</span></p><form method="dialog"><button class="outline"><span data-en="Close">閉じる</span></button></form></dialog>
+</html>

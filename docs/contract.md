@@ -39,3 +39,11 @@
 各担当は独立ビルド可能なJS一式と manifest.json を提出。manifest に api、vendor、version、sourceCommit、entry、読み込み順の files と各SHA-256、対応表を記録。未コミットの試作は dirty と差分概要を付け、本番採用しない。統合側は同じ要求例で両Workerを試験し、版不一致時は変換を開始しない。
 
 変更時は提案者が変更理由・入出力例・互換性・必要なテストを統合担当に渡す。統合担当がこの文書と共通試験を更新し、両担当へ同じ版を通知。破壊的変更では版を上げ、両方の試験が通るまで旧組合せを維持する。
+
+## ローカル試験版の自動判別
+
+[自動判別](local.md#wavの自動判別)の経路選択は共通UIで行う。各試行は独立した jobId を使う。SHARP の analyze / decode に限り、任意の `detect:true` を指定すると選択した信号形式に対する `models`（候補ID）と `model`（プレビュー対象）を返す。S1／S2 BASIC は物理形式を共有するため、結果の format が要求機種の形式と異なることがある。BASIC の decode では `interpretations` に機種別の model、text、name、size を含める。analyze は本文を返さない。CASIO は既存の復元結果と capabilities から共通側で候補を作る。
+
+## 診断の補足
+
+SHARPの診断は従来の code を維持する。params.cause があれば画面では具体的な原因を優先する。ソース上の row と column は1始まりで、BASICの行番号とは異なる。params.reason、maxLine、channel、sampleRate は取得時だけ利用する。録音レベルは共通Webの追加測定で、各社の復元成功判定には使わない。[表示と検証](local.md#エラー診断)を参照。

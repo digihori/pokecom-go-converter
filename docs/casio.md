@@ -34,5 +34,5 @@ node web-converter/test.cjs
 10 END
 ```
 
-- [ ] 利用可能なら実機録音 fox-save.wav、fox-savea.wav と旧矩形波を追加検証。個人ファイルは配布物やGitに含めない。
+- [ ] 利用可能なら実機録音 casio-bas-save.wav、casio-bas-savea.wav と旧矩形波を追加検証。個人ファイルは配布物やGitに含めない。
 - [ ] 分割一致試験、破損診断、既存出力の回帰結果、JS一式、manifest、再現手順を統合担当へ渡す。

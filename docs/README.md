@@ -1,6 +1,6 @@
 # Web Converter 拡張計画と引き継ぎ
 
-2026-12-21 作成。設計段階。以下のチェック欄は未着手。現行版は [PB の web-converter](https://github.com/digihori/pokecom-go-pb/blob/df3e2d666ff691b413bdb169cc139fd7fc25baad/web-converter/README.md) で、公開先は https://pokecom-go-converter.pages.dev/ 。[画面モック](../mock/index.html) はダウンロードしてブラウザで開ける。
+2026-12-21 作成。作業票は設計時点の計画です。最新状況は[全体進捗](integration.md#全体進捗)を参照してください。現行版は [PB の web-converter](https://github.com/digihori/pokecom-go-pb/blob/df3e2d666ff691b413bdb169cc139fd7fc25baad/web-converter/README.md) で、公開先は https://pokecom-go-converter.pages.dev/ 。[画面モック](../mock/index.html) はダウンロードしてブラウザで開ける。
 
 | 読む順 | 資料 | 用途 |
 |---|---|---|
