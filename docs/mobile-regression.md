@@ -9,7 +9,7 @@
 | iPhone SE 第3世代 Safari（375 px） | 14/14 | 41.568秒 | 14/14 | 36.074秒 | 5/5 |
 | ANE-LX2J Chrome 138（360 px） | 14/14 | 40.819秒 | 14/14 | 28.842秒 | 5/5 |
 
-[録音別の測定値](mobile-regression-2e9f95c.csv)。時間はファイル転送後、解析ボタン押下から初回の復元完了までの14件分の合計。追加の機種切替、保存と照合を除く。日英を交互に切り替え、全56件で初回の復調ジョブは各1回。非表示への遷移なし。CASIOは両機種での照合を含め、両メーカーで合計64回、保存直前のデータが基準と全バイト一致。基準は test-recordings.cjs のSHA-256で照合したMac出力。独立原本との照合は別途必要。
+[録音別の測定値](results/mobile-regression-2e9f95c.csv)。時間はファイル転送後、解析ボタン押下から初回の復元完了までの14件分の合計。追加の機種切替、保存と照合を除く。日英を交互に切り替え、全56件で初回の復調ジョブは各1回。非表示への遷移なし。CASIOは両機種での照合を含め、両メーカーで合計64回、保存直前のデータが基準と全バイト一致。基準は tests/fixtures/test-recordings.cjs のSHA-256で照合したMac出力。独立原本との照合は別途必要。
 
 両端末で次の5件を追加実施した。
 
@@ -32,7 +32,7 @@
 | iPhone SE（第3世代）iOS 27.2.1 Safari | 375 px | 14/14 | 14/14 | 41.649秒 | 36.814秒 |
 | ANE-LX2J Android 9 Chrome 138.0.7204.179 | 360 px | 14/14 | 14/14 | 40.992秒 | 29.427秒 |
 
-[各録音の測定値（ミリ秒）](mobile-regression.csv)。各端末で自動判別の後に手動指定を各1回実施し、全56件が前景で合格。CASIOは両機種を確認したため、保存用データの全バイト照合は両端末合計64件。Macで試験開始前に基準出力のSHA-256が test-recordings.cjs の値に一致することを確認した。独立した原本との比較ではない。
+[各録音の測定値（ミリ秒）](results/mobile-regression.csv)。各端末で自動判別の後に手動指定を各1回実施し、全56件が前景で合格。CASIOは両機種を確認したため、保存用データの全バイト照合は両端末合計64件。Macで試験開始前に基準出力のSHA-256が tests/fixtures/test-recordings.cjs の値に一致することを確認した。独立した原本との比較ではない。
 
 - local-data の CASIO SAVE／SAVE A 2本と、SHARP PC-1245・PC-1401・PC-1360KのBASIC／BIN 各44.1・48 kHz計12本。同じファイル順で日英を交互に切り替えた。
 - 自動・手動とも正しいメーカーを指定。自動は候補を確認して該当機種で照合。手動は機種・種別を明示。入力レート、形式、BIN番地、表示全行、縦横スクロール、画面幅を確認した。自動判別では各端末でSAVEとPC-1360K BIN 44.1 kHzの中止・再実行も確認した。
@@ -57,10 +57,10 @@ SHARPのBASICと上記2種類のマシン語で、保存用8 kHzの各サンプ�
 `node build.cjs` 後、リポジトリ直下で次の各コマンドを個別に実行する。iPhoneは信頼できるLANでMacのアドレスを指定し、表示された一時URLをSafariで開く。ペアリング済みなら環境変数 IOS_UDID で自動起動できる。AndroidはUSB接続でadb reverseを使用する。
 
 ```sh
-TEST_REGRESSION=1 TEST_HOST="$(ipconfig getifaddr en0)" node mobile-real.mjs
-TEST_REGRESSION=1 TEST_ANDROID=1 node mobile-real.mjs
-TEST_UI=1 TEST_HOST="$(ipconfig getifaddr en0)" node mobile-real.mjs
-TEST_UI=1 TEST_ANDROID=1 node mobile-real.mjs
+TEST_REGRESSION=1 TEST_HOST="$(ipconfig getifaddr en0)" node tests/mobile/mobile-real.mjs
+TEST_REGRESSION=1 TEST_ANDROID=1 node tests/mobile/mobile-real.mjs
+TEST_UI=1 TEST_HOST="$(ipconfig getifaddr en0)" node tests/mobile/mobile-real.mjs
+TEST_UI=1 TEST_ANDROID=1 node tests/mobile/mobile-real.mjs
 ```
 
 一時HTTPページに試験スクリプトだけを追加し、同一オリジンへの転送を許可した。ファイルは入力欄へ自動設定し、ダウンロード直前のファイル名とデータを捕捉。OSのファイル選択・実保存、実クリップボード、PWA更新・オフライン再起動、ロック復帰、メモリ計測は対象外。公開・デプロイなし。

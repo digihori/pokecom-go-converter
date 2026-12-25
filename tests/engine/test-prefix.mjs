@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import {probe} from "./site/prefix.mjs";
-import old from "./old-bin-fixture.cjs";
-import core from "./build/local/engine/sharp/sharp-s1.js";
-import {execute} from "./build/local/engine/casio/adapter.mjs";
+import {probe} from "../../site/prefix.mjs";
+import old from "../fixtures/old-bin-fixture.cjs";
+import core from "../../build/local/engine/sharp/sharp-s1.js";
+import {execute} from "../../build/local/engine/casio/adapter.mjs";
 
 for(const [model,key] of [["pc-1245","old-basic"],["pc-1261","modern-basic"],["pc-1360k","modern-basic"]]){
     const wav=new Blob([core.encodeBasic(model,"A","10 END")]);

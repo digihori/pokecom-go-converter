@@ -4,8 +4,8 @@
 
 |kHz|通常版 秒|直接 秒|読み出し 秒|直接復元中の最大 MiB|記録|
 |---|---:|---:|---:|---:|---|
-|44.1|8.809|9.855|0.715|60.60|[進捗](direct-44100-progress.csv)・[メモリ](direct-44100-memory.csv)|
-|48|9.018|10.267|0.793|54.89|[進捗](direct-48000-progress.csv)・[メモリ](direct-48000-memory.csv)|
+|44.1|8.809|9.855|0.715|60.60|[進捗](results/direct-44100-progress.csv)・[メモリ](results/direct-44100-memory.csv)|
+|48|9.018|10.267|0.793|54.89|[進捗](results/direct-48000-progress.csv)・[メモリ](results/direct-48000-memory.csv)|
 
 復元中の WebContent の Physical Footprint は Activity Monitor で約1秒ごとに観測した最大値。瞬間ピークは不明。読み出しは別実行で端末内の合成 File を分割取得した。
 

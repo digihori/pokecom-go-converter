@@ -22,7 +22,7 @@ OLDで入力した "ABCabc" は "ABCABC" になる。行番号の区切りや空
 
 ## 他機種指定時の挙動
 
-[全196通りの記録](sharp-basic-pairs.csv)。CHAIN と特殊記号を併用した1試料を機種ごとに生成し、各機種指定で復元した。同一機種14組を含む50組でテキストと再生成WAVが一致。異形式122組と、S1内で記号コードの異なる24組は拒否された。この結果だけで他機種との一般的な互換性は判断できない。
+[全196通りの記録](results/sharp-basic-pairs.csv)。CHAIN と特殊記号を併用した1試料を機種ごとに生成し、各機種指定で復元した。同一機種14組を含む50組でテキストと再生成WAVが一致。異形式122組と、S1内で記号コードの異なる24組は拒否された。この結果だけで他機種との一般的な互換性は判断できない。
 
 S1でも PC-1260／1261／1401／1402 と PC-1350／1450／1460 で記号やトークンが異なる。記号を除いた単独の `10 CHAIN "T"` では、PC-1261が文字列として格納したCHAINをPC-1350が命令として再符号化し、BASIC_ROUND_TRIP_MISMATCH になった。変換時には元の機種を指定する。WAV作成に成功しても、実機でその命令が実行できるとは限らない。
 
@@ -32,9 +32,9 @@ S1でも PC-1260／1261／1401／1402 と PC-1350／1450／1460 で記号やト�
 
 ```sh
 node build.cjs
-MATRIX_CSV=build/basic-pairs.csv node test-sharp-basic.mjs
-cmp build/basic-pairs.csv docs/sharp-basic-pairs.csv
-node test-offline.cjs
+MATRIX_CSV=build/basic-pairs.csv node tests/engine/test-sharp-basic.mjs
+cmp build/basic-pairs.csv docs/results/sharp-basic-pairs.csv
+node tests/browser/test-offline.cjs
 ```
 
 SHARP側は core/web-s1/S3.md を参照。全語彙、全文字、機種別RAM容量、保護付きプログラム、実録音、実機LOAD、スマホ画面は今回の判定外。

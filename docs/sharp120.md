@@ -34,7 +34,7 @@ Worker の backing は変更後の4区間で各レートとも同じ最大値に
 
 ### 測定上の注意
 
-[全595サンプルの CSV](sharp120.csv)。initial は変更前、transfer は変更後、auto は変更後の自動再読。8 kHz は35 ms、他は150 ms の待機に計測時間が加わる。進捗は画面の通知周期に依存し、割り当て直後など瞬間的な最大値は取り逃がしうる。CDP Runtime.getHeapUsage の usedSize と backingStorageSize を専用 Worker に対して取得。後者は ArrayBuffer などの領域で、PCM だけを示す値ではない。Chrome のテスト用インスタンスに属する PID を取得し、ps で RSS を合計。Chrome 全体とレンダラーには共有ページの重複、JIT、キャッシュ、タブ等を含み、Worker の値とも重なるため加算しない。試料生成用 Node のメモリは除外。強制 GC なし。
+[全595サンプルの CSV](results/sharp120.csv)。initial は変更前、transfer は変更後、auto は変更後の自動再読。8 kHz は35 ms、他は150 ms の待機に計測時間が加わる。進捗は画面の通知周期に依存し、割り当て直後など瞬間的な最大値は取り逃がしうる。CDP Runtime.getHeapUsage の usedSize と backingStorageSize を専用 Worker に対して取得。後者は ArrayBuffer などの領域で、PCM だけを示す値ではない。Chrome のテスト用インスタンスに属する PID を取得し、ps で RSS を合計。Chrome 全体とレンダラーには共有ページの重複、JIT、キャッシュ、タブ等を含み、Worker の値とも重なるため加算しない。試料生成用 Node のメモリは除外。強制 GC なし。
 
 ### 再現手順
 
@@ -42,12 +42,12 @@ macOS、Chrome、Node.js と Playwright が利用可能な環境でリポジト�
 
 ```sh
 node build.cjs
-node test-sharp120.cjs
-AUTO_CHANNEL=1 RATES=48000 node test-sharp120.cjs
-node test-wave.mjs
-node test-client.cjs
-node test.cjs
-node test-offline.cjs
+node tests/browser/test-sharp120.cjs
+AUTO_CHANNEL=1 RATES=48000 node tests/browser/test-sharp120.cjs
+node tests/engine/test-wave.mjs
+node tests/engine/test-client.cjs
+node tests/engine/test.cjs
+node tests/browser/test-offline.cjs
 ```
 
 結果 JSON は build/sharp-周波数[-auto].json。比較前の Worker は site/sharp-worker.mjs の transfer 呼び出しとその説明2行を外した状態（SHA-256 7fb2f57415ffed0c7182c06453a3abe2e2627c5dec6332de4309f24bd9d293e2）。同一のエンジンと入力生成手順を使用。変更後の Worker は 785196a6bfc1b43b21b0b8badb12ab95a217b923c8891a0e0a5c5bb231881361。RIFF 境界、版・中止、PB 回帰、両メーカーのオフライン UI 試験も合格。

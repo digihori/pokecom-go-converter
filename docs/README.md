@@ -2,7 +2,7 @@
 
 利用者向けの資料は[日本語ガイド](guide-ja.md)と[English user guide](guide-en.md)を参照してください。
 
-2026-12-21 作成。作業票は設計時点の計画です。最新状況は[全体進捗](integration.md#全体進捗)を参照してください。現行版は [PB の web-converter](https://github.com/digihori/pokecom-go-pb/blob/df3e2d666ff691b413bdb169cc139fd7fc25baad/web-converter/README.md) で、公開先は https://pokecom-go-converter.pages.dev/ 。[画面モック](../mock/index.html) はダウンロードしてブラウザで開ける。
+2026-12-21 作成。作業票は設計時点の計画です。最新状況は[全体進捗](integration.md#全体進捗)を参照してください。旧CASIO版の資料は [PB の web-converter](https://github.com/digihori/pokecom-go-pb/blob/df3e2d666ff691b413bdb169cc139fd7fc25baad/web-converter/README.md) を参照してください。[共通版](https://pokecom-go-converter.pages.dev/)の[公開後試験](production-v1.0.0.md)と[測定結果](results/)を収録しています。[画面モック](mock/index.html) はダウンロードしてブラウザで開ける。
 
 | 読む順 | 資料 | 用途 |
 |---|---|---|

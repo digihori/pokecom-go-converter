@@ -9,7 +9,7 @@
 
 「WAV 作成」で SHARP、PC-1245、BIN を選び、ファイルと開始番地（16進）を指定する。復元結果の「作成画面に渡す」でも本文・番地・テープ名を引き継ぐ。テープ名は半角英数字7文字まで、空欄可。本文は1～65,536バイト、最終番地は FFFF まで。実機の書き込み可能範囲は別途確認すること。
 
-エンジン内部の出力は8,000 Hz、8 bit、モノラル。共通Webでの[再生・保存](local.md#再生と入力)は48 kHz。SHARPの OldPayloadEncoder.encodeBinary に合わせて種別62、名前、メタデータ（00 00 00 60、開始番地、本文長−1）、検査値付き本文を出力する。録音末尾の余分な 0F は付加しない。tools/sharp-old-encode.cjs は s3-old-bin-1 に適用する変換スクリプトで、名前・本文・検査値・変調・WAV出力に既存のKotlin/JS処理を使用する。
+エンジン内部の出力は8,000 Hz、8 bit、モノラル。共通Webでの[再生・保存](local.md#再生と入力)は48 kHz。SHARPの OldPayloadEncoder.encodeBinary に合わせて種別62、名前、メタデータ（00 00 00 60、開始番地、本文長−1）、検査値付き本文を出力する。録音末尾の余分な 0F は付加しない。tools/legacy/sharp-old-encode.cjs は s3-old-bin-1 に適用する変換スクリプトで、名前・本文・検査値・変調・WAV出力に既存のKotlin/JS処理を使用する。
 
 下記2本からの復元結果を無名、C200で再変換。pcwav-encode.pl 0.5.2 の oldbin とWAV全体が一致し、pcwav-decode.pl と共通Workerの双方で元の番地・本文に復元できた。PC-1245本体へのロードは未確認。
 
@@ -31,15 +31,15 @@ Chrome の自動判別からファイル保存までを確認。モノラル16 b
 - OLD BASIC と同じ逐次信号処理を使用。WAV は一度に最大65,536フレームを読み、チャンネル自動は左、右の順で試す。音声全体を保持しない。転送列は既存の上限81,920バイトのバッファに保持し、信号復調後に既存の OldPayloadDecoder で検証する。
 - 種別 62（16進）、名前、メタデータ、16ビット番地範囲を確認。本文の検査値は8バイトごと、累積値は80バイトでリセット。8バイト未満の最終端数には検査値がない。
 - ヘッダー19バイトと宣言サイズ、検査値数から求めた位置の後に限り、実録音で観測した単独の 0F を許容する。本文中の 0F は保持し、それ以外の余分な転送データは拒否する。
-- tools/sharp-old-bin.cjs は s3-direct-tail-1 のハッシュを固定して Kotlin/JS 内部の既存処理を公開するローカル用アダプター。変更済みの成果物は同梱済み。通常ビルドで再適用は不要。現行版は Kotlin から公開し、生成された内部名への依存を解消済み。
+- tools/legacy/sharp-old-bin.cjs は s3-direct-tail-1 のハッシュを固定して Kotlin/JS 内部の既存処理を公開するローカル用アダプター。変更済みの成果物は同梱済み。通常ビルドで再適用は不要。現行版は Kotlin から公開し、生成された内部名への依存を解消済み。
 
 ## 再試験
 
 ```sh
 node build.cjs
-node test-old-bin.mjs
-node test-sharp-real.mjs
-node test-offline.cjs
+node tests/engine/test-old-bin.mjs
+node tests/engine/test-sharp-real.mjs
+node tests/browser/test-offline.cjs
 ```
 
 実録音用試験にはlocal-data の SHARP 録音12本、画面試験には Playwright と Chrome が必要。固定ベクトルで1フレーム分割、不規則分割、チェックサム異常、途中切断、余分なデータ、8 MiB超のステレオ、キャンセル・再実行を確認する。

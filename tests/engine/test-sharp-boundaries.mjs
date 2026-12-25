@@ -1,11 +1,11 @@
 // Mutate signal units in generated S1 PCM, retaining a valid RIFF container.
-import {fixture} from "./sharp-signal-fixture.mjs";
+import {fixture} from "../fixtures/sharp-signal-fixture.mjs";
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
-import {slices} from "./build/local/wave.mjs";
-globalThis["sharp-s1"]=createRequire(import.meta.url)("./build/local/engine/sharp/sharp-s1.js");
+import {slices} from "../../build/local/wave.mjs";
+globalThis["sharp-s1"]=createRequire(import.meta.url)("../../build/local/engine/sharp/sharp-s1.js");
 globalThis.self=globalThis;
-await import("./build/local/sharp-worker.mjs");
+await import("../../build/local/sharp-worker.mjs");
 const model="pc-1360k",api=SharpConverter;
 let last,jobId=0;
 self.postMessage=m=>{last=m};

@@ -4,8 +4,8 @@
 
 |kHz|読み出し 秒|16 kHz 経由 秒|旧直接 秒|新直接 秒|旧直接比|実測記録|
 |---|---:|---:|---:|---:|---:|---|
-|44.1|0.719|8.809|9.855|5.077|1.94倍|[進捗](direct2-44100-progress.csv)・[メモリ](direct2-44100-memory.csv)|
-|48|0.780|9.018|10.267|5.173|1.98倍|[進捗](direct2-48000-progress.csv)・[メモリ](direct2-48000-memory.csv)|
+|44.1|0.719|8.809|9.855|5.077|1.94倍|[進捗](results/direct2-44100-progress.csv)・[メモリ](results/direct2-44100-memory.csv)|
+|48|0.780|9.018|10.267|5.173|1.98倍|[進捗](results/direct2-48000-progress.csv)・[メモリ](results/direct2-48000-memory.csv)|
 
 ## 24秒分の処理とメモリ
 

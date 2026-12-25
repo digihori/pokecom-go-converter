@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
-import fixture from "./old-bin-fixture.cjs";
-globalThis["sharp-s1"]=createRequire(import.meta.url)("./build/local/engine/sharp/sharp-s1.js");
+import fixture from "../fixtures/old-bin-fixture.cjs";
+globalThis["sharp-s1"]=createRequire(import.meta.url)("../../build/local/engine/sharp/sharp-s1.js");
 globalThis.self=globalThis;
-await import("./build/local/sharp-worker.mjs");
+await import("../../build/local/sharp-worker.mjs");
 let jobId=0,last,stop;
 const base={model:"pc-1245",kind:"bin",api:"0.1",vendor:"sharp",channel:"auto"};
 self.postMessage=m=>{

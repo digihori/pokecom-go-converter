@@ -54,7 +54,7 @@ module.exports = async function integration(page) {
     console.log("PB SAVE / SAVE A OK");
     await select("vendor","sharp");
     await el("sample").click();
-    for (const {model,sample} of require("./sharp-basic-models.cjs")) {
+    for (const {model,sample} of require("../fixtures/sharp-basic-models.cjs")) {
         await select("model",model);
         const text=model.slice(3).toUpperCase()+sample;
         await el("source").fill('10 PRINT "' + text + '"\n20 END');
@@ -94,8 +94,8 @@ module.exports = async function integration(page) {
     await el("decode").click();
     await el("recovered").waitFor();
     // Silent left track must not hide a checksum fault on the right.
-    const {fixture}=await import("./sharp-signal-fixture.mjs");
-    const signal=fixture(require("./build/local/engine/sharp/sharp-s1.js"),"pc-1360k");
+    const {fixture}=await import("../fixtures/sharp-signal-fixture.mjs");
+    const signal=fixture(require("../../build/local/engine/sharp/sharp-s1.js"),"pc-1360k");
     const damaged=signal.file(signal.sample(121,48000,139),48000,2);
     await select("track","auto");
     await el("recording").setInputFiles({name:"checksum.wav",mimeType:"audio/wav",buffer:Buffer.from(await damaged.arrayBuffer())});
@@ -124,7 +124,7 @@ module.exports = async function integration(page) {
     await el("all").check({force:true});
     assert.equal((await roundtrip()).toString(),banks);
     console.log("PB-110 SAVE / SAVE A OK");
-    const recordings=require("./test-recordings.cjs");
+    const recordings=require("../fixtures/test-recordings.cjs");
     const casio=recordings.casioRecordings(undefined,true);
     if (casio.length) {
         await el("readWav").check();

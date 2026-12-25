@@ -1,5 +1,5 @@
 const assert=require("node:assert/strict");
-const core=require("./build/local/engine/sharp/sharp-s1.js");
+const core=require("../../build/local/engine/sharp/sharp-s1.js");
 
 // Measure the actual player in Chrome without sending sound to the speakers.
 module.exports=async function testPlayback(page){

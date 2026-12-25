@@ -16,19 +16,19 @@ macOS、Node.js 26.5.1、Chrome 159.0.8154.113。共通Web直下で実行。ブ�
 
 ```sh
 node build.cjs
-node test.cjs
-node test-wave.mjs
-node test-client.cjs
-node test-sharp-direct.mjs
-node test-sharp-stream.mjs
-TEST_NOISE=1 node test-sharp-stream.mjs
-node test-offline.cjs
-node test-sharp120.cjs
+node tests/engine/test.cjs
+node tests/engine/test-wave.mjs
+node tests/engine/test-client.cjs
+node tests/engine/test-sharp-direct.mjs
+node tests/engine/test-sharp-stream.mjs
+TEST_NOISE=1 node tests/engine/test-sharp-stream.mjs
+node tests/browser/test-offline.cjs
+node tests/browser/test-sharp120.cjs
 ```
 
-全件合格。新規の test-sharp-direct.mjs は実Workerの復調経路、番地、全バイト、信号破損時のエラー、8 bitとWasm利用不可時の互換性を確認する。120分のNode試験は両高レートで雑音あり／なし、中止後再実行、自動選択で左から右への再試行を確認。SHARP側の verify-direct.cjs も合格。
+全件合格。新規の tests/engine/test-sharp-direct.mjs は実Workerの復調経路、番地、全バイト、信号破損時のエラー、8 bitとWasm利用不可時の互換性を確認する。120分のNode試験は両高レートで雑音あり／なし、中止後再実行、自動選択で左から右への再試行を確認。SHARP側の verify-direct.cjs も合格。
 
-更新前の s3-probe-5 のビルドを LEGACY_SITE に指定した test-offline.cjs も合格。保存内容の復帰、オフライン再起動、更新、SHARP OLD／S1／S2 BASIC、BIN、PB-100／PB-110 SAVE／SAVE A、中止、ダウンロードを確認。外部通信の検出なし。
+更新前の s3-probe-5 のビルドを LEGACY_SITE に指定した tests/browser/test-offline.cjs も合格。保存内容の復帰、オフライン再起動、更新、SHARP OLD／S1／S2 BASIC、BIN、PB-100／PB-110 SAVE／SAVE A、中止、ダウンロードを確認。外部通信の検出なし。
 
 ## Chromeでの120分合成WAV
 

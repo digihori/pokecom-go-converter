@@ -1,13 +1,13 @@
 // Optional private fixtures, never copied to site/.
 import fs from "node:fs";
-import recordings from "./test-recordings.cjs";
+import recordings from "../fixtures/test-recordings.cjs";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {createRequire} from "node:module";
-const core=createRequire(import.meta.url)("./build/local/engine/sharp/sharp-s1.js");
+const core=createRequire(import.meta.url)("../../build/local/engine/sharp/sharp-s1.js");
 globalThis["sharp-s1"]=core;
 globalThis.self=globalThis;
-await import("./build/local/sharp-worker.mjs");
+await import("../../build/local/sharp-worker.mjs");
 let last,jobId=0,direct=false,standard=false;
 self.postMessage=m=>{last=m};
 const feed=core.DirectBinStream.prototype.feed;

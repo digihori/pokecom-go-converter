@@ -1,4 +1,4 @@
-import {measure} from "./site/levels.mjs";
+import {measure} from "../../site/levels.mjs";
 import assert from "node:assert/strict";
 const frames=131071;
 for(const bits of [8,16,24,32,"float"]){

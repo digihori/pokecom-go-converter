@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
-import recordings from "./test-recordings.cjs";
-import {execute} from "./build/local/engine/casio/adapter.mjs";
+import recordings from "../fixtures/test-recordings.cjs";
+import {execute} from "../../build/local/engine/casio/adapter.mjs";
 
 for(const {name,path,format,sha} of recordings.casioRecordings(process.argv[2])){
     const file=await fs.openAsBlob(path);

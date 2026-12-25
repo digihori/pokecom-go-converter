@@ -76,7 +76,7 @@ SHARPのBIN・ROM録音は通常最長60分程度を想定する。120分は最�
 ## 結合・公開前の確認
 
 - [x] 採用する各エンジンの完全なコミットSHAを固定。各自のGradle Wrapperで別々にビルドし、manifestと配布ファイルのハッシュを検証。将来のCIも独立checkoutで同じ手順を使う。
-- [x] 現行の web-converter/test.cjs と test-offline.cjs を移行。両Workerのロード、切替、キャンセル、古い結果の破棄、診断コピー、BAS/BIN/WAV保存、入力の外部送信がないことを確認。
+- [x] 現行の web-converter/test.cjs と tests/browser/test-offline.cjs を移行。両Workerのロード、切替、キャンセル、古い結果の破棄、診断コピー、BAS/BIN/WAV保存、入力の外部送信がないことを確認。
 - [x] 旧版で下書きと保存データを作成し、同じオリジンで更新。旧版のIndexedDBが更新後も変更されず、自動復元されないことを確認。旧版の保存一覧に必要なデータがある場合は、更新前にBAS保存するよう案内する。Service Workerの資産一覧に両エンジンと翻訳を含め、全取得成功後に版を切替。変換中の強制更新を避ける。
 - [x] [iPhoneとAndroidのブラウザで配信サーバーを停止し、新規画面で両メーカーの変換とDMP入力を確認](mobile-pwa.md)。
 - [ ] 初回オンライン準備後にネットワークを切り、再起動して両メーカーを初めて選ぶ場合も変換可能か試す。PC、iOS、Androidで結果を区別して記録する。

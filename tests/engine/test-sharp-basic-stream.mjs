@@ -1,10 +1,10 @@
 // Synthetic PCM from the bundled encoder. No device recordings required.
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
-const engine=createRequire(import.meta.url)("./build/local/engine/sharp/sharp-s1.js");
+const engine=createRequire(import.meta.url)("../../build/local/engine/sharp/sharp-s1.js");
 globalThis["sharp-s1"]=engine;
 globalThis.self=globalThis;
-await import("./build/local/sharp-worker.mjs");
+await import("../../build/local/sharp-worker.mjs");
 const models=["pc-1245","pc-1401","pc-1360k"];
 const text='10 PRINT "STREAM"\n20 END';
 let id=0;

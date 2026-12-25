@@ -4,12 +4,11 @@ import fs from "node:fs";
 import {createRequire} from "node:module";
 // Run from the integration root with Node.js after node build.cjs.
 // Inject the CommonJS export normally exposed by the browser UMD wrapper.
-const folder="build/local/";
-const engine=createRequire(import.meta.url)("./"+folder+"engine/sharp/sharp-s1.js");
+const engine=createRequire(import.meta.url)("../../build/local/engine/sharp/sharp-s1.js");
 globalThis["sharp-s1"]=engine;
 globalThis.self=globalThis;
-await import("./"+folder+"sharp-worker.mjs");
-const {highRateFixture}=vm.runInNewContext(fs.readFileSync('mobile-high.js','utf8')+'\n({highRateFixture})',{File,Blob});
+await import("../../build/local/sharp-worker.mjs");
+const {highRateFixture}=vm.runInNewContext(fs.readFileSync(new URL('../mobile/mobile-high.js',import.meta.url),'utf8')+'\n({highRateFixture})',{File,Blob});
 const body=Int8Array.from({length:65536},(_,i)=>i*73+128);
 const wav=engine.encodeBin('pc-1360k','ROM',0,body).buffer;
 for(const rate of [48000,44100]){

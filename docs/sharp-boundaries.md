@@ -20,13 +20,13 @@ Kotlinのエラー文の先頭に処理段階名 TRANSFER_DECODE が付くため
 
 ```sh
 node build.cjs
-node test-sharp-boundaries.mjs
-node test-client.cjs
-node test-sharp-direct.mjs
-node test-wave.mjs
-node test-sharp-basic.mjs
-node test-offline.cjs
-TEST_NOISE=1 node test-sharp-stream.mjs
+node tests/engine/test-sharp-boundaries.mjs
+node tests/engine/test-client.cjs
+node tests/engine/test-sharp-direct.mjs
+node tests/engine/test-wave.mjs
+node tests/engine/test-sharp-basic.mjs
+node tests/browser/test-offline.cjs
+TEST_NOISE=1 node tests/engine/test-sharp-stream.mjs
 ```
 
 Chromeオフライン画面で左無音・右検査値破損の48 kHz入力を試験し、検査値エラー、日本語の説明、元フレームと秒表示を確認。破損した復元結果は表示されなかった。BASIC全14機種、CASIO、オフライン再起動と更新、両高レートの120分雑音入り合成入力の中止・再実行・全65,536バイト照合も合格。実機録音とスマホ通常版の確認は別工程。

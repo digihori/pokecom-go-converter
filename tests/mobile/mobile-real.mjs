@@ -6,11 +6,11 @@ import {execFile,execFileSync} from "node:child_process";
 import {createHash,randomBytes} from "node:crypto";
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
-import recordings from "./test-recordings.cjs";
-import {execute} from "./build/local/engine/casio/adapter.mjs";
-globalThis["sharp-s1"]=createRequire(import.meta.url)("./build/local/engine/sharp/sharp-s1.js");
+import recordings from "../fixtures/test-recordings.cjs";
+import {execute} from "../../build/local/engine/casio/adapter.mjs";
+globalThis["sharp-s1"]=createRequire(import.meta.url)("../../build/local/engine/sharp/sharp-s1.js");
 globalThis.self=globalThis;
-await import("./build/local/sharp-worker.mjs");
+await import("../../build/local/sharp-worker.mjs");
 const manual=process.env.TEST_MANUAL==="1";
 const host=process.env.TEST_HOST||"127.0.0.1";
 const prefix="/"+randomBytes(24).toString("hex")+"/";
@@ -30,7 +30,7 @@ if(process.env.TEST_BASELINE==="1"){
 assets.set("index.html",assets.get("index.html").toString()
     .replace("connect-src 'none'","connect-src 'self'").replace(/<link rel="manifest".*?>/,"")
     .replace("</html>",'<script defer src="mobile-real.js"></script></html>'));
-assets.set("mobile-real.js",fs.readFileSync(process.env.TEST_UI==="1"?"mobile-ui.js":"mobile-real.js"));
+assets.set("mobile-real.js",fs.readFileSync(new URL(process.env.TEST_UI==="1"?"mobile-ui.js":"mobile-real.js",import.meta.url)));
 const cases=[],files=[];
 let answer;
 self.postMessage=m=>{answer=m};

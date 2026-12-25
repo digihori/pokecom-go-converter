@@ -20,11 +20,11 @@ PC-1401では転送1658バイト目の15単位を読み終えた後、停止波�
 
 ```sh
 node build.cjs
-node test-sharp-direct.mjs
-node test-sharp-boundaries.mjs
-node test-sharp-real.mjs
+node tests/engine/test-sharp-direct.mjs
+node tests/engine/test-sharp-boundaries.mjs
+node tests/engine/test-sharp-real.mjs
 ```
 
 Chromeの自動判別から保存まで、各機種の44.1 / 48 kHzで一致。BASICも3機種6本成功。この時点で対象外だったPC-1245のOLD BIN 2本も[後続版](sharp-old-bin.md)で対応済み。スマホ実機での再測定は未実施。
 
-修正元はSHARPの core/web-s1/direct.c。共通Webの tools/sharp-direct-tail.patch を適用し、既存の compile-signal.sh で生成したWasmを使用。node tools/sharp-direct-tail.cjs ../pgp/pokecom-go-plus/core/web-s1 で同一ツールチェーンによる再生成と照合が可能。旧版 s3-detect-1 の場合は元のWasmとmanifestを照合してから更新する。通常ビルドはSHARP作業ツリー不要。
+修正元はSHARPの core/web-s1/direct.c。共通Webの tools/legacy/sharp-direct-tail.patch を適用し、既存の compile-signal.sh で生成したWasmを使用。node tools/legacy/sharp-direct-tail.cjs ../pgp/pokecom-go-plus/core/web-s1 で同一ツールチェーンによる再生成と照合が可能。旧版 s3-detect-1 の場合は元のWasmとmanifestを照合してから更新する。通常ビルドはSHARP作業ツリー不要。

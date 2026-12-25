@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {wave,slices} from "./site/wave.mjs";
+import {wave,slices} from "../../site/wave.mjs";
 for (const frames of [63,64,65,127,128,129]) {
     const chunks=[...slices(frames,4,64)];
     let expected=0;

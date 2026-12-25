@@ -23,7 +23,7 @@ node build.cjs
 old=$(mktemp -d)
 unzip -q "$snap/restore.zip" -d "$old"
 diff -qr "$snap/site" "$old"
-RECOVERY=1 LEGACY_SITE="$old" node test-offline.cjs
+RECOVERY=1 LEGACY_SITE="$old" node tests/browser/test-offline.cjs
 ```
 
 Chrome の一時プロファイルと同一 localhost オリジンで合格。ZIP 展開版 → 共通版 998bd0aadc68cfe5c8860d5d → ZIP 展開版の順で実際の sw.js を使用。manifest の id・start_url・scope はすべて ./ を維持。共通版の36資産と復旧後の19資産、各版のオフライン再起動、共通版の BAS/WAV 出力、旧版での下書きと一覧の読み出しを確認した。旧版が更新ボタンで再保存する下書き日時だけは移行時に変わる。以降は IndexedDB のキー・全項目が一致。実サイトでの切替は未実施。

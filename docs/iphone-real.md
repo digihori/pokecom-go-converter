@@ -10,11 +10,11 @@ PC-1360K BIN は44.1 kHzで65.634秒対1.432秒、48 kHzで66.806秒対1.167秒�
 
 ## 対象と方法
 
-[local-data の実録音](local.md#実録音の回帰試験)14本を使用。Macで両エンジンを実行し、復元データが test-recordings.cjs の既知の SHA-256 と一致することを確認してから試験を開始した。LAN上の一時サーバーからiPhoneへ録音を1本ずつ転送し、Safariで File にして通常の入力欄へ設定した。解析ボタンから実際のWorkerを起動し、BAS/BIN保存処理が作成したBlobをiPhone上で基準データと全バイト照合した。BINは開始・終了番地も照合した。
+[local-data の実録音](local.md#実録音の回帰試験)14本を使用。Macで両エンジンを実行し、復元データが tests/fixtures/test-recordings.cjs の既知の SHA-256 と一致することを確認してから試験を開始した。LAN上の一時サーバーからiPhoneへ録音を1本ずつ転送し、Safariで File にして通常の入力欄へ設定した。解析ボタンから実際のWorkerを起動し、BAS/BIN保存処理が作成したBlobをiPhone上で基準データと全バイト照合した。BINは開始・終了番地も照合した。
 
 - 自動判別は毎回別メーカーを選択して開始。判別形式・機種候補を確認し、該当機種で復元した。CASIOはPB-100とPB-110の両方で照合した。SAVEとPC-1360K BIN 44.1 kHzは中止操作後に再実行した。
 - 手動指定では自動判別を解除し、メーカー・機種・データ種別を事前に指定した。チャンネルは自動。日英を録音ごとに交互に切り替えた。
-- [測定結果](iphone-real.csv)は各条件1回。解析ボタンから初回の復元結果表示までを端末側で約20 ms間隔で観測した。試料転送、機種候補変更後の再解釈、PB-110の追加確認、出力照合は時間に含めていない。通常の利用で初期設定が正しければ自動判別の試行回数が減る。
+- [測定結果](results/iphone-real.csv)は各条件1回。解析ボタンから初回の復元結果表示までを端末側で約20 ms間隔で観測した。試料転送、機種候補変更後の再解釈、PB-110の追加確認、出力照合は時間に含めていない。通常の利用で初期設定が正しければ自動判別の試行回数が減る。
 
 ## 再現方法
 
@@ -24,8 +24,8 @@ PC-1360K BIN は44.1 kHzで65.634秒対1.432秒、48 kHzで66.806秒対1.167秒�
 
 ```sh
 node build.cjs
-TEST_HOST="$(ipconfig getifaddr en0)" node mobile-real.mjs
-TEST_MANUAL=1 TEST_HOST="$(ipconfig getifaddr en0)" node mobile-real.mjs
+TEST_HOST="$(ipconfig getifaddr en0)" node tests/mobile/mobile-real.mjs
+TEST_MANUAL=1 TEST_HOST="$(ipconfig getifaddr en0)" node tests/mobile/mobile-real.mjs
 ```
 
 本試験は一時HTTPページを使用する。同一オリジンへの接続を試験用に許可し、ランダムなパスと最初に接続した端末のIPで制限する。録音と基準データはHTTPで届くため公共ネットワークで実行しない。サーバーは完了時または10分で終了する。サイト本体やService Workerの配布資産に録音や試験スクリプトを追加しない。

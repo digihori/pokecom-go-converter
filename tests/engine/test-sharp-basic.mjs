@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
-import models from "./sharp-basic-models.cjs";
+import models from "../fixtures/sharp-basic-models.cjs";
 
-globalThis["sharp-s1"]=createRequire(import.meta.url)("./build/local/engine/sharp/sharp-s1.js");
+globalThis["sharp-s1"]=createRequire(import.meta.url)("../../build/local/engine/sharp/sharp-s1.js");
 globalThis.self=globalThis;
-await import("./build/local/sharp-worker.mjs");
+await import("../../build/local/sharp-worker.mjs");
 let last, jobId=0, passes=0, rejects=0;
 self.postMessage=m=>{last=m};
 const name="BASIC01";

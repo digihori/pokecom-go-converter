@@ -7,7 +7,7 @@ const vectors={
 module.exports=function fixture(n,{tail="",cut=0,flip,lead=0,stereo=false}={}){
     const raw=Buffer.from(vectors[n].slice(0,vectors[n].length-2*cut)+tail,"hex");
     if(flip!==undefined) raw[flip]^=1;
-    const header=Buffer.from(require("./build/local/engine/sharp/sharp-s1.js").encodeBasic("pc-1245","","10 END").slice(0,44));
+    const header=Buffer.from(require("../../build/local/engine/sharp/sharp-s1.js").encodeBasic("pc-1245","","10 END").slice(0,44));
     const channels=stereo?2:1;
     const pcm=Buffer.alloc((lead+16384+304*raw.length+512)*channels,128);
     let i=lead*channels+channels-1;

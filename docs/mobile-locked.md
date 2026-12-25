@@ -4,8 +4,8 @@
 
 |kHz|前版 秒|今回 秒|全体の倍率|読み出し 秒|差 秒|進捗とメモリ|
 |---|---:|---:|---:|---:|---:|---|
-|44.1|23.995|8.809|2.72倍|0.711|8.098|[進捗](locked-44100-progress.csv)・[メモリ](locked-44100-memory.csv)|
-|48|24.309|9.018|2.70倍|0.783|8.235|[進捗](locked-48000-progress.csv)・[メモリ](locked-48000-memory.csv)|
+|44.1|23.995|8.809|2.72倍|0.711|8.098|[進捗](results/locked-44100-progress.csv)・[メモリ](results/locked-44100-memory.csv)|
+|48|24.309|9.018|2.70倍|0.783|8.235|[進捗](results/locked-48000-progress.csv)・[メモリ](results/locked-48000-memory.csv)|
 
 ## 信号区間とメモリ
 

@@ -1,7 +1,7 @@
 // Only expected metadata belongs in Git. Keep recordings outside the site.
 const fs=require("node:fs");
 const path=require("node:path");
-const root=path.resolve(process.env.POKECOM_TEST_DATA || path.join(__dirname,"local-data"));
+const root=path.resolve(process.env.POKECOM_TEST_DATA || path.join(__dirname,"../../local-data"));
 const fixtures=[
     // BASIC hashes cover the UTF-8 BAS saved by the previous Chrome verification.
     ["1245","basic","OLD",253,"5dd34804ec4563909d16fb287077cc48010a9fcfbde6db9e1524079eb4de8a04"],

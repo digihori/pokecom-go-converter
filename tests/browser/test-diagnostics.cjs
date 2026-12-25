@@ -46,7 +46,7 @@ module.exports=async function checkDiagnostics(page){
     await select("decodeVendor","casio");
     await el("autoDetect").uncheck();
     await select("track","auto");
-    const silence=Buffer.from(require("./build/local/engine/sharp/sharp-s1.js").encodeBasic("pc-1245","A","10 END"));
+    const silence=Buffer.from(require("../../build/local/engine/sharp/sharp-s1.js").encodeBasic("pc-1245","A","10 END"));
     silence.fill(128,44);
     async function read(buffer){
         await el("recording").setInputFiles({name:"unknown.wav",mimeType:"audio/wav",buffer});

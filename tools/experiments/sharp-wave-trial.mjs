@@ -1,8 +1,8 @@
 // Run after node build.cjs. Only synthetic cassette data is written to build/.
 import fs from "node:fs";
 import assert from "node:assert/strict";
-import {probe} from "../site/prefix.mjs";
-import core from "../build/local/engine/sharp/sharp-s1.js";
+import {probe} from "../../site/prefix.mjs";
+import core from "../../build/local/engine/sharp/sharp-s1.js";
 
 const out="build/sharp-wave-trial/";
 fs.mkdirSync(out,{recursive:true});
@@ -19,7 +19,7 @@ function playback(src){
 }
 globalThis["sharp-s1"]=core;
 globalThis.self=globalThis;
-await import("../build/local/sharp-worker.mjs");
+await import("../../build/local/sharp-worker.mjs");
 let last,jobId=0;
 self.postMessage=m=>{last=m};
 

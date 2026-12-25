@@ -1,5 +1,5 @@
 const assert=require("node:assert/strict");
-const core=require("./build/local/engine/sharp/sharp-s1.js");
+const core=require("../../build/local/engine/sharp/sharp-s1.js");
 module.exports=async function testDetection(page){
     const el=id=>page.locator("#"+id);
     const select=(id,value)=>el(id).selectOption(value);
@@ -37,7 +37,7 @@ module.exports=async function testDetection(page){
     assert((await models()).includes("pc-1360k"));
     await detect(core.encodeBasic("pc-1245","OLD","10 END"),"SHARP OLD BASIC");
     assert.equal((await models()).length,4);
-    await detect(require("./old-bin-fixture.cjs")(8,{tail:"0f"}),"SHARP OLD BIN");
+    await detect(require("../fixtures/old-bin-fixture.cjs")(8,{tail:"0f"}),"SHARP OLD BIN");
     assert.deepEqual(await models(),["pc-1245"]);
     assert.match(await el("saveResult").innerText(),/保存|Save/);
     assert.match(await el("preview").innerText(),/FFF8.*00 01 02 03/);

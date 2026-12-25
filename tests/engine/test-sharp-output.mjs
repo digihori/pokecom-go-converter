@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
-import {probe} from "./build/local/prefix.mjs";
-import core from "./build/local/engine/sharp/sharp-s1.js";
+import {probe} from "../../build/local/prefix.mjs";
+import core from "../../build/local/engine/sharp/sharp-s1.js";
 globalThis["sharp-s1"]=core;
 globalThis.self=globalThis;
-await import("./build/local/sharp-worker.mjs");
+await import("../../build/local/sharp-worker.mjs");
 let last,jobId=0;
 self.postMessage=m=>last=m;
 async function run(op,fields={}){

@@ -8,8 +8,8 @@
 
 |kHz|前版|改修後|前版比|読み出しのみ|追加時間|前版の時系列|改修後の時系列|
 |---|---:|---:|---:|---:|---:|---|---|
-|44.1|173.023|23.995|7.21倍|0.735|23.260|[進捗](mobile-noise-before-44100-progress.csv)・[メモリ](mobile-noise-before-44100-memory.csv)|[進捗](mobile-noise-after-44100-progress.csv)・[メモリ](mobile-noise-after-44100-memory.csv)|
-|48|189.369|24.309|7.79倍|0.810|23.499|[進捗](mobile-noise-before-48000-progress.csv)・[メモリ](mobile-noise-before-48000-memory.csv)|[進捗](mobile-noise-after-48000-progress.csv)・[メモリ](mobile-noise-after-48000-memory.csv)|
+|44.1|173.023|23.995|7.21倍|0.735|23.260|[進捗](results/mobile-noise-before-44100-progress.csv)・[メモリ](results/mobile-noise-before-44100-memory.csv)|[進捗](results/mobile-noise-after-44100-progress.csv)・[メモリ](results/mobile-noise-after-44100-memory.csv)|
+|48|189.369|24.309|7.79倍|0.810|23.499|[進捗](results/mobile-noise-before-48000-progress.csv)・[メモリ](results/mobile-noise-before-48000-memory.csv)|[進捗](results/mobile-noise-after-48000-progress.csv)・[メモリ](results/mobile-noise-after-48000-memory.csv)|
 
 ## 信号部分の比較
 
@@ -45,10 +45,10 @@ WebAssembly SIMD の経路で、再利用できない FIR 窓の積和を整数�
 
 ```sh
 node build.cjs
-TEST_NOISE=1 node test-mobile-high.cjs
-TEST_NOISE=1 node test-sharp-stream.mjs
-TEST_HOST="$(ipconfig getifaddr en0)" TEST_NOISE=1 TEST_RATE=44100 node mobile-test.cjs
-TEST_HOST="$(ipconfig getifaddr en0)" TEST_NOISE=1 TEST_RATE=44100 TEST_PROFILE=1 node mobile-test.cjs
+TEST_NOISE=1 node tests/mobile/test-mobile-high.cjs
+TEST_NOISE=1 node tests/engine/test-sharp-stream.mjs
+TEST_HOST="$(ipconfig getifaddr en0)" TEST_NOISE=1 TEST_RATE=44100 node tests/mobile/mobile-test.cjs
+TEST_HOST="$(ipconfig getifaddr en0)" TEST_NOISE=1 TEST_RATE=44100 TEST_PROFILE=1 node tests/mobile/mobile-test.cjs
 ```
 
 実録音、強い雑音、速度変動、ロック復帰、オフライン再起動、ダウンロード後の再照合は今回未実施。測定値は Safari 全体の消費量や瞬間ピークの上限を示さない。

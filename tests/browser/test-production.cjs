@@ -4,8 +4,8 @@ const fs=require("node:fs"), path=require("node:path"), os=require("node:os");
 const assert=require("node:assert/strict");
 const hash=b=>require("node:crypto").createHash("sha256").update(b).digest("hex");
 const url="https://pokecom-go-converter.pages.dev/";
-const root=path.join(__dirname,"build/local");
-const fixtures=require("./test-recordings.cjs");
+const root=path.join(__dirname,"../../build/local");
+const fixtures=require("../fixtures/test-recordings.cjs");
 async function run(){
     assert.equal(fixtures.casioRecordings().length,2);
     assert.equal(fixtures.sharpRecordings().length,12);

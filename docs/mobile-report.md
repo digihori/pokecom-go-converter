@@ -19,7 +19,7 @@ Mac と iPhone を同じ信頼できる LAN に接続し、共通 Web リポジ�
 
 ```sh
 node build.cjs
-TEST_HOST="$(ipconfig getifaddr en0)" node mobile-test.cjs
+TEST_HOST="$(ipconfig getifaddr en0)" node tests/mobile/mobile-test.cjs
 ```
 
 en0 は使用中の LAN インターフェースに合わせる。表示された一時 URL を iPhone の Safari で開く。USB ペアリング済みであれば環境変数 IOS_UDID を指定して Xcode の devicectl から開くこともできる。アドレスとポートは起動ごとに変わる。テスト専用の HTTP サーバーは60分で停止する。試験後はタブを閉じ、必要に応じてサーバーを Ctrl+C で終了する。
@@ -32,7 +32,7 @@ en0 は使用中の LAN インターフェースに合わせる。表示され�
 
 ### 再試験結果 — 復帰後の完走を確認
 
-2026-12-23、同じ iPhone で利用者がサイドボタンでロックし、解除後に同じ Safari タブへ復帰。試験ログと利用者の復帰報告を照合した。[全13イベント](mobile-lock.csv) の記録は同一試行で、ページ再起動・再実行・進捗の巻き戻りなし。
+2026-12-23、同じ iPhone で利用者がサイドボタンでロックし、解除後に同じ Safari タブへ復帰。試験ログと利用者の復帰報告を照合した。[全13イベント](results/mobile-lock.csv) の記録は同一試行で、ページ再起動・再実行・進捗の巻き戻りなし。
 
 | 状態 | 開始からの秒数 | 処理済みフレーム |
 |---|---:|---:|
@@ -44,7 +44,7 @@ en0 は使用中の LAN インターフェースに合わせる。表示され�
 
 初回のロック操作は利用者の復帰報告と端末の visible 表示を確認した。旧サーバーの記録が通常試験で途切れており、解析中のロック時刻と復帰後の成否は判定できなかった。初回は判定保留。Android と高レートのロック復帰は未実施。[44.1 / 48 kHz の iPhone 前景試験](mobile-high.md)は別途実施した。
 
-修正版は結果を表示したままにし、同じ URL の localStorage に計測イベントを最大80件保持する。端末側で復元失敗やページ再起動も確認する。サーバーの標準出力を一時ファイルに保存して `node check-mobile-lock.cjs < 試験ログ` で照合する。先頭行には専用 URL があるため元ログを共有しない。実際のロック操作は利用者の報告と照合する。
+修正版は結果を表示したままにし、同じ URL の localStorage に計測イベントを最大80件保持する。端末側で復元失敗やページ再起動も確認する。サーバーの標準出力を一時ファイルに保存して `node tests/mobile/check-mobile-lock.cjs < 試験ログ` で照合する。先頭行には専用 URL があるため元ログを共有しない。実際のロック操作は利用者の報告と照合する。
 
 ## WebKit メモリ
 
@@ -60,7 +60,7 @@ Xcode Instruments「Activity Monitor」の activity-monitor-process-live を使�
 
 復元中は直前から最大17.91 MiB増。開始直後のピーク後、中盤は概ね29〜34 MiBで推移し、結果表示付近で約40 MiBとなった。別指標の Real Mem は復元区間で最大211.77 MiB、試料生成を含む最大228.75 MiB。指標は加算しない。試料を端末上で生成しており、通常のファイル選択と初期メモリが異なる。
 
-[進捗データ](mobile-progress.csv)・[メモリ時系列](mobile-memory.csv)。Mac が受け取った start と PASS の時刻を基準に、復元期間に重なるサンプル36件を集計した。約1秒間隔の観測で、通信遅延・サンプル境界のずれや瞬時ピークの見落としがあり得る。前後を含め55件。1回の測定からリークの有無や長時間の上限は判定できない。
+[進捗データ](results/mobile-progress.csv)・[メモリ時系列](results/mobile-memory.csv)。Mac が受け取った start と PASS の時刻を基準に、復元期間に重なるサンプル36件を集計した。約1秒間隔の観測で、通信遅延・サンプル境界のずれや瞬時ピークの見落としがあり得る。前後を含め55件。1回の測定からリークの有無や長時間の上限は判定できない。
 
 ### 測定値の再抽出
 
@@ -69,5 +69,5 @@ Activity Monitor の記録開始後に試験ページを開く。試験前後の
 ```sh
 xcrun xctrace export --input phone.trace --toc --output phone.xml
 xcrun xctrace export --input phone.trace --xpath '/trace-toc/run[@number="1"]/data/table[@schema="activity-monitor-process-live"]' --output table.xml
-python3 mobile-memory.py phone.xml table.xml "$WEB_PID" "$START" "$END" > mobile-memory.csv
+python3 tests/mobile/mobile-memory.py phone.xml table.xml "$WEB_PID" "$START" "$END" > mobile-memory.csv
 ```

@@ -6,8 +6,8 @@
 
 - node build.cjs で両エンジンの固定 SHA、manifest、各モジュールを検証。資産識別子は 998bd0aadc68cfe5c8860d5d。
 - local-data の全14本を Node.js と Chrome で確認。SHARP 12本はオフラインの判別・保存に合格。CASIO 2本は PB-100 と PB-110 の双方で C1 基準と表示・BAS 保存を確認。
-- Node.js の試験12本は全て終了コード0。test.cjs、test-client.cjs と、test- で始まる sharp-real、casio-real、wave、sharp-output、machine-code、prefix、levels、sharp-basic、sharp-direct、old-bin の各 mjs を実行した。
-- Chrome の test-offline.cjs で日英表示、診断、変換、キャンセル、ファイル入出力、オフライン起動を確認。外部リクエストなし。RECOVERY=1 の別試験で旧版からの更新、旧版への復旧、保存一覧と下書きの保持を確認。
+- Node.js の試験12本は全て終了コード0。tests/engine/test.cjs、tests/engine/test-client.cjs と、test- で始まる sharp-real、casio-real、wave、sharp-output、machine-code、prefix、levels、sharp-basic、sharp-direct、old-bin の各 mjs を実行した。
+- Chrome の tests/browser/test-offline.cjs で日英表示、診断、変換、キャンセル、ファイル入出力、オフライン起動を確認。外部リクエストなし。RECOVERY=1 の別試験で旧版からの更新、旧版への復旧、保存一覧と下書きの保持を確認。
 - [スマホ実機の試験](mobile-regression.md)は 2e9f95c 時点。今回の端末接続なし。以降の site 差分は app.js、index.html、style.css。今回の結果にスマホ再試験は含めない。
 - build/preflight-b22/candidate.zip は build/local の36資産と sw.js、_headers の計38ファイル。展開内容を全件照合。試験コード、実録音、バックアップを含まない。ローカル全参照の履歴に local-data、backups 配下や WAV、ZIP のパスなし。
 - 候補 ZIP の SHA-256 は 84c43b64beb4f7cc2d3cc046a9aea00a4b7859843138612d50ba684bc2ba8765。再ビルド時は build/local で以下を実行し、余分なファイルもないことを確認する。

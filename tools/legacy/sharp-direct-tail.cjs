@@ -11,7 +11,7 @@ function compile(){
     return fs.readFileSync(path.join(cwd,"build/direct.wasm")).toString("base64");
 }
 const before=compile();
-execFileSync("patch",["direct.c",path.resolve("tools/sharp-direct-tail.patch")],{cwd});
+execFileSync("patch",["direct.c",path.resolve("tools/legacy/sharp-direct-tail.patch")],{cwd});
 const after=compile();
 const file=dir+"sharp-s1.js", js=fs.readFileSync(file,"utf8");
 if(["s3-direct-tail-1","s3-old-bin-1","s3-old-bin-2"].includes(m.version) && js.includes(after)) {

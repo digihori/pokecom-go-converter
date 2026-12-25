@@ -1,10 +1,10 @@
 // Exercise the normal Worker and its actual bundled decoders in Node.
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
-const core=createRequire(import.meta.url)("./build/local/engine/sharp/sharp-s1.js");
+const core=createRequire(import.meta.url)("../../build/local/engine/sharp/sharp-s1.js");
 globalThis["sharp-s1"]=core;
 globalThis.self=globalThis;
-await import("./build/local/sharp-worker.mjs");
+await import("../../build/local/sharp-worker.mjs");
 assert.equal(SharpConverter.getVersion().version,"s3-bin-2");
 const used=new Set();
 for(const name of ["DirectBinStream","BinStream"]){

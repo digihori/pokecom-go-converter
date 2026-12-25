@@ -37,3 +37,15 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory build/local
 - [ローカル試験](docs/local.md) · [スマートフォン検証](docs/mobile-regression.md) · [PWA更新試験](docs/mobile-pwa.md)
 - [設計資料](docs/README.md) · [進捗・引き継ぎ台帳](docs/integration.md)
 - エンジンの開発元　[CASIO](https://github.com/digihori/pokecom-go-pb) · [SHARP](https://github.com/digihori/pokecom-go-plus)
+
+### リポジトリの構成
+
+| 場所 | 内容 |
+|---|---|
+| [site/](site/) | Webアプリ、Service Worker、CASIO・SHARPエンジン |
+| [build.cjs](build.cjs) | エンジンの照合と配布用ファイルの生成 |
+| [tests/](tests/) | エンジン、ブラウザ、スマホ実機の試験と共通の試験データ定義 |
+| [docs/](docs/) | 利用ガイド、設計、検証記録、[測定結果](docs/results/)、[画面モック](docs/mock/) |
+| [tools/](tools/) | 旧版の保全、[実験用コード](tools/experiments/)、[旧エンジン用パッチ](tools/legacy/) |
+
+ローカル専用の `local-data/` は実録音、`backups/` は復旧用ファイル、`build/` は生成物と試験ログの置き場です。配布するのは `build/local/` の中身だけです。

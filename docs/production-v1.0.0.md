@@ -13,7 +13,7 @@ Mac の Chrome で、一時プロファイルを使用。既存利用者のデ�
 | SHARP 実録音12本 | OLD・S1・S2 BASIC、OLD・S1 BIN の形式自動判別に成功。候補機種を選択し、保存した BAS・BIN の SHA-256 が全件基準と一致 |
 | その他 | 日英切替、ヘルプ、機種候補、メーカー相違・無音・切断などの診断に合格。試験中に外部宛ての HTTP 通信や GET 以外のリクエストを観測せず |
 
-実録音はオフライン再起動後にのみ読み込んだ。比較基準は test-recordings.cjs。スマホ実機は今回未接続のため、[公開前の実機試験](mobile-regression.md)と区別する。
+実録音はオフライン再起動後にのみ読み込んだ。比較基準は tests/fixtures/test-recordings.cjs。スマホ実機は今回未接続のため、[公開前の実機試験](mobile-regression.md)と区別する。
 
 ## 更新
 
@@ -25,6 +25,6 @@ Mac の Chrome で、一時プロファイルを使用。既存利用者のデ�
 
 ```sh
 node build.cjs
-node test-production.cjs
-PRODUCTION_BACKUP=backups/20261225T080610Z-7e8e9a48df13abdd103f5194 node test-production.cjs
+node tests/browser/test-production.cjs
+PRODUCTION_BACKUP=backups/20261225T080610Z-7e8e9a48df13abdd103f5194 node tests/browser/test-production.cjs
 ```

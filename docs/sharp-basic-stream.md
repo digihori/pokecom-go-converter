@@ -17,11 +17,11 @@ SHARP側のJDK 21環境で `sh core/web-s1/direct.sh --offline` を実行。全1
 
 ```sh
 node build.cjs
-node test-sharp-basic.mjs
-LONG_BASIC=1 node test-sharp-basic-stream.mjs
-node test-sharp-direct.mjs
-node test-sharp-boundaries.mjs
-node test-offline.cjs
+node tests/engine/test-sharp-basic.mjs
+LONG_BASIC=1 node tests/engine/test-sharp-basic-stream.mjs
+node tests/engine/test-sharp-direct.mjs
+node tests/engine/test-sharp-boundaries.mjs
+node tests/browser/test-offline.cjs
 ```
 
 - [14機種の互換性](sharp-basic-compat.md)は正常161件、異常78件、機種間196通りが合格。BINの直接復調・分割境界も合格。

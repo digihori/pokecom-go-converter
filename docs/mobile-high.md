@@ -4,8 +4,8 @@
 
 |入力|WAV バイト数|フレーム数|復元時間|進捗|メモリ|
 |---|---:|---:|---:|---|---|
-|44.1 kHz|1,270,080,054|317,520,000|31分36.914秒|[CSV](mobile-44100-progress.csv)|[CSV](mobile-44100-memory.csv)|
-|48 kHz|1,382,400,054|345,600,000|30分40.551秒|[CSV](mobile-48000-progress.csv)|[CSV](mobile-48000-memory.csv)|
+|44.1 kHz|1,270,080,054|317,520,000|31分36.914秒|[CSV](results/mobile-44100-progress.csv)|[CSV](results/mobile-44100-memory.csv)|
+|48 kHz|1,382,400,054|345,600,000|30分40.551秒|[CSV](results/mobile-48000-progress.csv)|[CSV](results/mobile-48000-memory.csv)|
 
 ## WebContent のメモリ
 
@@ -16,7 +16,7 @@
 |44.1|120.63|26.30|39.19|64.77|39.20|244.05|1824|
 |48|123.58|33.14|42.36|64.22|42.22|247.50|1744|
 
-48 kHz は記録の切り替えにより開始後606.104〜635.225秒の29.121秒間が欠測。同じタブの復元は継続した。前後の記録で同じ PID と start / PASS 時刻を指定し、後半は mobile-memory.py に `--continuation` を付けて実行。後半のヘッダーを除いて結合した。欠測の補間はしていない。
+48 kHz は記録の切り替えにより開始後606.104〜635.225秒の29.121秒間が欠測。同じタブの復元は継続した。前後の記録で同じ PID と start / PASS 時刻を指定し、後半は tests/mobile/mobile-memory.py に `--continuation` を付けて実行。後半のヘッダーを除いて結合した。欠測の補間はしていない。
 
 ## 試料と再現方法
 
@@ -26,9 +26,9 @@ Mac で次を実行する。Node の試験は両レートの全 PCM を単純な
 
 ```sh
 node build.cjs
-node test-mobile-high.cjs
-TEST_HOST="$(ipconfig getifaddr en0)" TEST_RATE=48000 node mobile-test.cjs
-TEST_HOST="$(ipconfig getifaddr en0)" TEST_RATE=44100 node mobile-test.cjs
+node tests/mobile/test-mobile-high.cjs
+TEST_HOST="$(ipconfig getifaddr en0)" TEST_RATE=48000 node tests/mobile/mobile-test.cjs
+TEST_HOST="$(ipconfig getifaddr en0)" TEST_RATE=44100 node tests/mobile/mobile-test.cjs
 ```
 
 [8 kHz の測定手順](mobile-report.md)と同様、開く前から Instruments Activity Monitor で記録し、対象タブの WebContent を抽出。端末での経過時間は start から PASS まで（約100 ms間隔の完了確認を含む）。メモリは Mac 側で両通知を受信した区間に重なるサンプルで集計する。通信遅延とサンプリングのため短いピークは見逃し得る。Physical Footprint と Real Mem は別の指標で合算しない。Safari 全体、他プロセスが保持する Blob、端末全体のメモリ量は測っていない。

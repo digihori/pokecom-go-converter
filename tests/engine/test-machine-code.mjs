@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {readMachineCode} from "./site/machine-code.mjs";
+import {readMachineCode} from "../../site/machine-code.mjs";
 const read=(text,ext="hex")=>readMachineCode(new File([text],"test."+ext));
 function record(type,addr,bytes=[]){
     const data=[bytes.length,addr>>8,addr&255,type,...bytes];

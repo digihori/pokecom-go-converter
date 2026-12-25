@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
-const current = path.join(__dirname, "build/local");
+const current = path.join(__dirname, "../../build/local");
 const types = {mjs:"text/javascript",js:"text/javascript", html:"text/html", css:"text/css", png:"image/png", webmanifest:"application/manifest+json",svg:"image/svg+xml"};
 const recovery = process.env.RECOVERY === "1";
 if (recovery) {

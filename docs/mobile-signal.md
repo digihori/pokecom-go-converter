@@ -8,8 +8,8 @@
 
 |kHz|前版|Wasm 試作|SIMD・256 KiB|SIMD・1 MiB|前版比|採用版の記録|
 |---|---:|---:|---:|---:|---:|---|
-|44.1|28.986|14.531|7.251|6.210|4.67倍|[進捗](mobile-signal-44100-progress.csv)・[メモリ](mobile-signal-44100-memory.csv)|
-|48|28.988|14.632|6.731|5.691|5.09倍|[進捗](mobile-signal-48000-progress.csv)・[メモリ](mobile-signal-48000-memory.csv)|
+|44.1|28.986|14.531|7.251|6.210|4.67倍|[進捗](results/mobile-signal-44100-progress.csv)・[メモリ](results/mobile-signal-44100-memory.csv)|
+|48|28.988|14.632|6.731|5.691|5.09倍|[進捗](results/mobile-signal-48000-progress.csv)・[メモリ](results/mobile-signal-48000-memory.csv)|
 
 ## 読み出しと信号処理
 
@@ -39,8 +39,8 @@ Instruments Activity Monitor の対象 WebContent を約1秒ごとに観測。Ma
 
 ```sh
 node build.cjs
-node test-mobile-high.cjs
-node test-sharp-stream.mjs
+node tests/mobile/test-mobile-high.cjs
+node tests/engine/test-sharp-stream.mjs
 ```
 
 Node で PC 用の計算式と全 PCM を比較し、Worker の途中中止と再実行、自動チャンネル選択（左無音から右信号へ）、BIN 全バイトの一致、読み出し上限を検査する。エンジン側の試験条件と追加のビルド要件は SHARP リポジトリの `core/web-s1/SIGNAL.md` に記録。

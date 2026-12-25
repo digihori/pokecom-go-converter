@@ -11,7 +11,7 @@ const context = vm.createContext({
 });
 context.self = context;
 function load(file) {
-    vm.runInContext(readFileSync(join(__dirname, "build/local", file), "utf8"), context, {filename: file});
+    vm.runInContext(readFileSync(join(__dirname, "../../build/local", file), "utf8"), context, {filename: file});
 }
 load("worker.js");
 function run(source, options = {}) {
