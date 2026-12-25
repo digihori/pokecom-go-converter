@@ -29,3 +29,28 @@
 > ~/work/pokecom-go-converter/docs/README.md から設計一式を読み、integration.md の台帳と各担当の報告を照合してください。まず共通契約とテスト用データを確定し、ローカルで統合してください。未着のエンジンには模擬応答を使い、実機能の合格とは区別してください。本番公開は別途指示を待ってください。
 
 運用資料は[公開版の保全・移行・復旧](recovery.md)を参照してください。
+
+## 開発・動作確認
+
+Node.js 26とPython 3を使う場合は、リポジトリのルートで次を実行し、[ローカル版](http://127.0.0.1:8765/)を開きます。
+
+```sh
+node build.cjs
+python3 -m http.server 8765 --bind 127.0.0.1 --directory build/local
+```
+
+- [ローカル試験](local.md) · [スマートフォン検証](mobile-regression.md) · [PWA更新試験](mobile-pwa.md)
+- [進捗・引き継ぎ台帳](integration.md)
+- エンジンの開発元　[CASIO](https://github.com/digihori/pokecom-go-pb) · [SHARP](https://github.com/digihori/pokecom-go-plus)
+
+### リポジトリの構成
+
+| 場所 | 内容 |
+|---|---|
+| [site/](../site/) | Webアプリ、Service Worker、CASIO・SHARPエンジン |
+| [build.cjs](../build.cjs) | エンジンの照合と配布用ファイルの生成 |
+| [tests/](../tests/) | エンジン、ブラウザ、スマホ実機の試験と共通の試験データ定義 |
+| `docs/` | 利用ガイド、設計、検証記録、[測定結果](results/)、[画面モック](mock/) |
+| [tools/](../tools/) | 旧版の保全、[実験用コード](../tools/experiments/)、[旧エンジン用パッチ](../tools/legacy/) |
+
+ローカル専用の `local-data/` は実録音、`backups/` は復旧用ファイル、`build/` は生成物と試験ログの置き場です。配布するのは `build/local/` の中身だけです。
