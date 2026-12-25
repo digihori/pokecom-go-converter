@@ -6,9 +6,18 @@ const path = require("node:path");
 const http = require("node:http");
 const current = path.join(__dirname, "build/local");
 const types = {mjs:"text/javascript",js:"text/javascript", html:"text/html", css:"text/css", png:"image/png", webmanifest:"application/manifest+json",svg:"image/svg+xml"};
+const recovery = process.env.RECOVERY === "1";
+if (recovery) {
+    assert(process.env.LEGACY_SITE);
+    const identity = dir => {
+        const {id,start_url,scope}=JSON.parse(fs.readFileSync(path.join(dir,"manifest.webmanifest")));
+        return [id,start_url,scope];
+    };
+    for(const dir of [current,process.env.LEGACY_SITE]) assert.deepEqual(identity(dir),["./","./","./"]);
+}
 let version = 1;
 const server = http.createServer((req, res) => {
-    const root = version===1 && process.env.LEGACY_SITE ? path.resolve(process.env.LEGACY_SITE) : current;
+    const root = (version===1 || (recovery && version===3)) && process.env.LEGACY_SITE ? path.resolve(process.env.LEGACY_SITE) : current;
     const file = path.resolve(root, "." + (req.url === "/" ? "/index.html" : req.url));
     if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
         res.writeHead(404).end();
@@ -16,7 +25,8 @@ const server = http.createServer((req, res) => {
     }
     res.setHeader("Content-Type", types[file.split(".").pop()] || "text/plain");
     const bytes = fs.readFileSync(file);
-    res.end(req.url === "/sw.js" ? bytes.toString().replace("pokecom-go-converter-", "pokecom-go-converter-v"+version+"-") : bytes);
+    if(req.url==="/sw.js") res.setHeader("Cache-Control","no-cache");
+    res.end(!recovery && req.url === "/sw.js" ? bytes.toString().replace("pokecom-go-converter-", "pokecom-go-converter-v"+version+"-") : bytes);
 });
 async function run() {
     const browser = await chromium.launch({channel:"chrome",args:["--mute-audio"]});
@@ -60,16 +70,27 @@ async function run() {
             await Promise.all([page.waitForEvent("load"),page.locator("#apply").click()]);
             await page.getByText("✓ チェック完了").waitFor();
         }
+        let before;
         if(process.env.LEGACY_SITE){
             await page.locator("#source").fill("10 END");
             await page.locator("#saveLocal").click();
             await page.getByText("一覧に保存しました").waitFor();
             await page.locator("#source").fill("10 X=1");
             await page.getByText("下書き保存済み").waitFor();
+            if(recovery) before = await programs();
             await applyUpdate();
         }else{
             assert.equal(await page.evaluate(async()=> (await indexedDB.databases()).length),0);
         }
+        async function checkCache(dir){
+            const sw=fs.readFileSync(path.join(dir,"sw.js"),"utf8");
+            const key="pokecom-go-converter-"+sw.match(/prefix \+ "([a-f0-9]+)"/)[1];
+            const count=sw.split("const assets = [")[1].split("].map")[0].split(",").length;
+            assert.deepEqual(await page.evaluate(async()=>Promise.all((await caches.keys()).map(async k=>
+                [k,(await (await caches.open(k)).keys()).length]))),[[key,count]]);
+            console.log(key,count);
+        }
+        if(recovery) await checkCache(current);
         const initial=await page.locator("#source").inputValue();
         assert.match(initial,/HELLO PB/);
         const legacy=await programs();
@@ -90,6 +111,30 @@ async function run() {
             const file=await require("./test-save.cjs").save(page,id);
             const bytes = fs.readFileSync(await file.path());
             assert.equal(id==="export"?bytes.toString():bytes.toString("ascii",0,4),id==="export"?"10 END":"RIFF");
+        }
+        if(recovery){
+            // Legacy #apply explicitly calls saveDraft() before activation.
+            const draft=before[0].indexOf("draft");
+            assert(draft>=0 && legacy[1][draft].date>=before[1][draft].date);
+            before[1][draft].date=legacy[1][draft].date;
+            assert.deepEqual(legacy,before);
+            assert.deepEqual(await programs(),legacy);
+            await applyUpdate();
+            await checkCache(process.env.LEGACY_SITE);
+            await page.close();
+            await context.setOffline(true);
+            page=await context.newPage();
+            await open();
+            await page.getByText("下書きを復元").waitFor();
+            assert.equal(await page.locator("#source").inputValue(),"10 X=1");
+            assert.deepEqual(await programs(),before);
+            await page.locator("#browse").click();
+            page.once("dialog", d=>d.accept());
+            await page.locator("#entries button").first().click();
+            assert.equal(await page.locator("#source").inputValue(),"10 END");
+            assert.deepEqual(external,[]);
+            console.log("Offline migration and rollback, draft and saved program OK");
+            return;
         }
         await require("./test-save.cjs").checkNames(page);
         await page.locator("#play").click();

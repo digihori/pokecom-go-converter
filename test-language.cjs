@@ -31,9 +31,29 @@ module.exports = async function testLanguage(page) {
         }));
         if(process.env.UI_PREVIEW) await page.screenshot({path:'build/en-'+width+'.png',fullPage:true});
     }
-    await el("help").click();
-    await page.getByText("Offline use",{exact:true}).waitFor();
-    await page.keyboard.press("Escape");
+    async function help(topic,language){
+        await el("help").click();
+        const dialog=el("guide");
+        assert.equal(await dialog.locator("details[open]").getAttribute("id"),"guide-"+topic);
+        const topics=dialog.locator("details");
+        assert.equal(await topics.count(),7);
+        for(const item of await topics.all()){
+            if(!await item.evaluate(e=>e.open))await item.locator("summary").click();
+            assert(await item.locator("p,ol").first().isVisible());
+        }
+        assert.equal(/[ぁ-龯]/.test(await dialog.innerText()),language==="ja");
+        assert.match(await dialog.innerText(),/PC-1360K/);
+        assert.match(await dialog.innerText(),/LOAD A/);
+        assert(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+        if(language==="en")await page.getByText("Offline use",{exact:true}).waitFor();
+        await page.keyboard.press("Escape");
+        assert(await dialog.isHidden());
+    }
+    await page.setViewportSize({width:320,height:640});
+    await help("create","en");
+    assert.equal(await el("source").inputValue(),source);
+    assert.equal(await el("download").getAttribute("href"),wav);
+    await page.setViewportSize({width:1280,height:900});
     await page.reload();
     await page.getByText("✓ Ready offline",{exact:true}).waitFor();
     assert.notEqual(await el("source").inputValue(),source);
@@ -74,6 +94,7 @@ module.exports = async function testLanguage(page) {
     await select("language","auto");
     assert.equal(await page.locator("html").getAttribute("lang"),"ja");
     assert.match(await el("report").innerText(),/区間/);
+    await help("decode","ja");
     assert.equal(await el("preview").textContent(),preview);
     assert.equal(await el("recording").evaluate(input=>input.files[0].name),"other.wav");
     await page.setViewportSize({width:390,height:844});

@@ -10,6 +10,9 @@ module.exports=async function testMachineImport(page){
     await el("vendor").selectOption("sharp");
     await el("model").selectOption("pc-1245");
     await el("kind").selectOption("bin");
+    await el("help").click();
+    assert(await page.locator("#guide-bin code").isVisible());
+    await page.locator("#guide .dialogTop button").click();
     await el("address").fill("8000");
     for(const [name,text] of [["OLD.dmp","C202 03 04\nC200:0102"],["ROM1234.HEX",intel]]){
         if(name==="ROM1234.HEX"){

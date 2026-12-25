@@ -24,7 +24,7 @@ function frame(){
  const f=document.createElement('iframe');f.src='/app/';document.body.append(f);return f;
 }
 const cacheName=async()=> (await caches.keys()).filter(k=>k.startsWith('pokecom-go-converter-'));
-const expected='pokecom-go-converter-c6cdb801bd794b7eafd49e33';
+const expected='pokecom-go-converter-8ba023b6733d370fd70e71f5';
 try{
  check(isSecureContext && navigator.serviceWorker,'insecure');
  if(!offline){
@@ -75,8 +75,8 @@ try{
   check(!$('source').value.includes('PWA TEST'),'restored');
   check(items.some(x=>x.saved) && (await snapshot()).some(x=>x.saved && x.source.includes('PWA TEST')),'lost');
   await wait(async()=>JSON.stringify(await cacheName())===JSON.stringify([expected]),'cleanup');
-  check((await (await caches.open(expected)).keys()).length===35,'size');
-  await report('current35_legacyOK');
+  check((await (await caches.open(expected)).keys()).length===36,'size');
+  await report('current36_legacyOK');
   f.remove();
   await fetch('/cut');
   await delay(500);
@@ -86,7 +86,7 @@ try{
  await wait(()=>ready() && $('decodeVendor'),'restart');
  check(f.contentWindow.navigator.serviceWorker.controller?.scriptURL.endsWith('/app/sw.js'),'control');
  const cache=await caches.open(expected);
- check((await cache.keys()).length===35,'assets');
+ check((await cache.keys()).length===36,'assets');
  const change=(id,value)=>{ $(id).value=value; $(id).dispatchEvent(new Event('change')) };
  async function test(vendor){
   $('makeWav').click();
@@ -96,6 +96,9 @@ try{
   const text=$('source').value.trim();
   const wav=await (await fetch($('download').href)).blob();
   check(wav.size>100,vendor+'Wav');
+  const header=new DataView(await wav.slice(0,44).arrayBuffer());
+  check(header.getUint32(24,true)===(vendor==='sharp'?48000:22050) && header.getUint16(34,true)===8,vendor+'Rate');
+  if(vendor==='casio')check(!$('memory') && $('stepMeter').max===1568,'gauge');
   $('readWav').click();
   change('decodeVendor',vendor);
   const dt=new DataTransfer();
@@ -112,7 +115,7 @@ try{
  $('binaryFile').files=dt.files;$('binaryFile').dispatchEvent(new Event('change'));
  await wait(()=>ready() && $('address').value==='C200','dmp');
  check(!await reachable(),'reconnectedEarly');
- await report('offline35_casio_sharp_dmp_OK');
+ await report('offline36_casio_sharp_dmp_OK');
  await report('PASS');
 }catch(e){await report('FAIL_'+step+'_'+String(e.message).replace(/[^a-zA-Z0-9]/g,'_').slice(0,90))}
 })();

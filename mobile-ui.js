@@ -31,7 +31,10 @@
             if ($(id) instanceof HTMLAnchorElement) click.call($(id));
             else $(id).click();
             check($("saveDialog").open,"dialog");
-            if(ext==="bin")select("saveFormat","bin");
+            if(id==="saveResult"){
+                check($("saveFormat").value==="dmp","defaultDmp");
+                if(ext!=="dmp")select("saveFormat",ext);
+            }
             $("saveName").value="bad/name";
             $("confirmSave").click();
             check(!link && $("saveError").textContent,"validation");
@@ -82,6 +85,11 @@
         $("decode").click();
         await until(()=>$("cancel").disabled,"timeout");
         check(result?.kind==="bin" && result.meta.startAddress===parseInt(addr,16),"decode");
+        check(result.meta.name===name.split(".")[0],"tapeName");
+        for(const ext of ["dmp","hex"]){
+            const dump=new TextDecoder().decode(await save("saveResult",ext));
+            check(dump===$("preview").textContent+"\n","savedDump");
+        }
         const bytes=new Uint8Array(await save("saveResult","bin"));
         check(expected.length===bytes.length && expected.every((b,i)=>b===bytes[i]),"bytes");
         return {...metrics,bytes:bytes.length};
@@ -89,6 +97,19 @@
     await send("ready",{iphone:/iPhone/.test(navigator.userAgent),android:/Android/.test(navigator.userAgent),width:innerWidth});
     let passed=0;
     const tests=[
+        ["steps",async()=>{
+            select("vendor","casio");
+            $("sample").click();
+            check(!$("memory") && document.querySelectorAll("#stepGauges meter").length===1,"gauge");
+            for(const n of [175,393]){
+                $("source").value=Array.from({length:n},(_,i)=>(i+1)+" END").join("\n");
+                $("source").dispatchEvent(new Event("input"));
+                await ready();
+                check($("stepMeter").value===Math.min(1568,n*4) && $("stepNotice").hidden===(n===175),"stepLimit");
+                check(new DataView(await save("download","wav")).getUint32(24,true)===22050,"casioRate");
+            }
+            return {steps:1572};
+        }],
         ["editor",async()=>{
             check(!document.querySelector("#saveLocal,#browse,#library,#editResult,#offset,#saved"),"obsolete");
             $("sample").click();
@@ -103,7 +124,7 @@
             return leader();
         }],
         ["dump",()=>roundtrip("pc-1245","ROM.dmp","C202: 0304\nC200 01 02","C200",[1,2,3,4])],
-        ["intel",()=>roundtrip("pc-1401","ROM.hex",":04C200000102030430\n:00000001FF","C200",[1,2,3,4])],
+        ["intel",()=>roundtrip("pc-1401","ROM1234.hex",":04C200000102030430\n:00000001FF","C200",[1,2,3,4])],
         ["raw",async()=>{
             const expected=new Uint8Array(await (await fetch("expected/12")).arrayBuffer());
             $("makeWav").click();

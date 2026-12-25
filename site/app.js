@@ -172,7 +172,14 @@ for (const [button,target] of [["toPlayer","play"],["toResult","recovered"]]){
         $(target).scrollIntoView({block:"center"});
     };
 }
-$("help").onclick = () => $("guide").showModal();
+$("help").onclick = () => {
+    const guide=$("guide");
+    const topic=reading()?"decode":binary()?"bin":"create";
+    for(const item of guide.querySelectorAll("details"))item.open=item.id==="guide-"+topic;
+    guide.showModal();
+    guide.scrollTop=0;
+    if(topic==="bin")$("guide-bin").querySelector("summary").scrollIntoView({block:"nearest"});
+};
 $("open").onclick = () => $("file").click();
 $("file").onchange = e => {
     readFile(e.target.files[0]);

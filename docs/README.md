@@ -1,5 +1,7 @@
 # Web Converter 拡張計画と引き継ぎ
 
+利用者向けの資料は[日本語ガイド](guide-ja.md)と[English user guide](guide-en.md)を参照してください。
+
 2026-12-21 作成。作業票は設計時点の計画です。最新状況は[全体進捗](integration.md#全体進捗)を参照してください。現行版は [PB の web-converter](https://github.com/digihori/pokecom-go-pb/blob/df3e2d666ff691b413bdb169cc139fd7fc25baad/web-converter/README.md) で、公開先は https://pokecom-go-converter.pages.dev/ 。[画面モック](../mock/index.html) はダウンロードしてブラウザで開ける。
 
 | 読む順 | 資料 | 用途 |
@@ -25,3 +27,5 @@
 ### 共通Web・統合スレッド
 
 > ~/work/pokecom-go-converter/docs/README.md から設計一式を読み、integration.md の台帳と各担当の報告を照合してください。まず共通契約とテスト用データを確定し、ローカルで統合してください。未着のエンジンには模擬応答を使い、実機能の合格とは区別してください。本番公開は別途指示を待ってください。
+
+運用資料は[公開版の保全・移行・復旧](recovery.md)を参照してください。

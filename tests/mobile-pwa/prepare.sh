@@ -6,7 +6,7 @@ cp -R tests/mobile-pwa/driver tests/mobile-pwa/android.cjs tests/mobile-pwa/main
 for version in old current; do
     case "$version" in
         old) commit=70aeea4 ;;
-        current) commit=cd77e57 ;;
+        current) commit=2e9f95c ;;
     esac
     mkdir "$root/$version"
     git archive "$commit" build.cjs site > "$root/$version.tar"
