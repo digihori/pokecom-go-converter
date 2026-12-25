@@ -1,5 +1,7 @@
 # Pokecom GO Converter
 
+[![Pokecom GO Converter を開く。PCのBASICをWAVに変換してポケコン実機にロードし、実機の録音からソースを復元できます。](docs/images/pokecom-go-converter.png)](https://pokecom-go-converter.pages.dev/)
+
 CASIO・SHARPのポケットコンピュータ用プログラムを、カセット録音と同じ形式のWAVに変換します。手元の録音からBASICやマシン語を取り出すこともできます。変換はブラウザ内で完結し、プログラムや音声を外部に送信しません。
 
 **[使い方と対応機種](docs/guide-ja.md) · [English user guide](docs/guide-en.md)**
