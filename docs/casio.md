@@ -6,7 +6,7 @@
 
 ## C1 現状固定と往復試験
 
-- [ ] [現行Web版](https://github.com/digihori/pokecom-go-pb/blob/df3e2d666ff691b413bdb169cc139fd7fc25baad/web-converter/README.md) の手順と [Converter.kt](https://github.com/digihori/pokecom-go-pb/blob/df3e2d666ff691b413bdb169cc139fd7fc25baad/web-converter/src/jsMain/kotlin/Converter.kt) を確認。既存のSAVE、SAVE A、構文・容量チェック、バンク選択を回帰試験する。
+- [ ] [現行Web版](https://github.com/digihori/pokecom-go-pb/blob/df3e2d666ff691b413bdb169cc139fd7fc25baad/web-converter/README.md) の手順と [Converter.kt](https://github.com/digihori/pokecom-go-pb/blob/df3e2d666ff691b413bdb169cc139fd7fc25baad/web-converter/src/jsMain/kotlin/Converter.kt) を確認。SAVE、SAVE A、構文チェック、バンク選択とステップ数表示を回帰試験する。共通Webは標準544・拡張1,568を使用量の目安とし、超過によるWAV出力の制限は行わない。
 - [ ] [PbWav.kt](https://github.com/digihori/pokecom-go-pb/blob/df3e2d666ff691b413bdb169cc139fd7fc25baad/pb-session/src/commonMain/kotlin/org/digihori/pb/session/PbWav.kt) の read、analyze、decodeProgram を確認。まず短い既知WAVをKotlin/JSで復元し、JVM結果と比較する。
 - [ ] PB-100／PB-110の機種を明示。SAVEは単一プログラムを復元し、元の保存バンク番号を推測しない。SAVE Aは空バンクを含む10バンクの位置を保持し、ProgramBankFileで再入力可能なテキストにする。
 

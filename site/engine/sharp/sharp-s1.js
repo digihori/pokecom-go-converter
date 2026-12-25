@@ -14,169 +14,168 @@
   //region block: imports
   var imul = Math.imul;
   var Unit_instance = kotlin_kotlin.$_$.o;
-  var Enum = kotlin_kotlin.$_$.b6;
-  var protoOf = kotlin_kotlin.$_$.g4;
-  var initMetadataForClass = kotlin_kotlin.$_$.x3;
+  var Enum = kotlin_kotlin.$_$.a6;
+  var protoOf = kotlin_kotlin.$_$.f4;
+  var initMetadataForClass = kotlin_kotlin.$_$.w3;
   var VOID = kotlin_kotlin.$_$.b;
-  var initMetadataForObject = kotlin_kotlin.$_$.z3;
-  var toString = kotlin_kotlin.$_$.j4;
+  var initMetadataForObject = kotlin_kotlin.$_$.y3;
+  var toString = kotlin_kotlin.$_$.i4;
   var IllegalArgumentException_init_$Create$ = kotlin_kotlin.$_$.w;
-  var isBlank = kotlin_kotlin.$_$.y4;
-  var getStringHashCode = kotlin_kotlin.$_$.v3;
-  var Long = kotlin_kotlin.$_$.c6;
-  var compare = kotlin_kotlin.$_$.y2;
+  var isBlank = kotlin_kotlin.$_$.x4;
+  var getStringHashCode = kotlin_kotlin.$_$.u3;
+  var Long = kotlin_kotlin.$_$.b6;
+  var compare = kotlin_kotlin.$_$.x2;
   var collectionSizeOrDefault = kotlin_kotlin.$_$.e1;
   var ArrayList_init_$Create$ = kotlin_kotlin.$_$.p;
   var distinct = kotlin_kotlin.$_$.k1;
-  var toSet = kotlin_kotlin.$_$.s2;
+  var toSet = kotlin_kotlin.$_$.r2;
   var Collection = kotlin_kotlin.$_$.y;
-  var isInterface = kotlin_kotlin.$_$.b4;
-  var hashCode = kotlin_kotlin.$_$.w3;
-  var getBooleanHashCode = kotlin_kotlin.$_$.t3;
-  var equals = kotlin_kotlin.$_$.s3;
-  var equalsLong = kotlin_kotlin.$_$.c3;
+  var isInterface = kotlin_kotlin.$_$.a4;
+  var hashCode = kotlin_kotlin.$_$.v3;
+  var getBooleanHashCode = kotlin_kotlin.$_$.s3;
+  var equals = kotlin_kotlin.$_$.r3;
+  var equalsLong = kotlin_kotlin.$_$.b3;
   var ArrayList_init_$Create$_0 = kotlin_kotlin.$_$.q;
   var checkIndexOverflow = kotlin_kotlin.$_$.d1;
-  var setOf = kotlin_kotlin.$_$.k2;
-  var numberRangeToNumber = kotlin_kotlin.$_$.c4;
+  var setOf = kotlin_kotlin.$_$.j2;
+  var numberRangeToNumber = kotlin_kotlin.$_$.b4;
   var listOf = kotlin_kotlin.$_$.b2;
   var listOf_0 = kotlin_kotlin.$_$.c2;
-  var noWhenBranchMatchedException = kotlin_kotlin.$_$.h6;
+  var noWhenBranchMatchedException = kotlin_kotlin.$_$.g6;
   var plus = kotlin_kotlin.$_$.g2;
   var mapCapacity = kotlin_kotlin.$_$.d2;
-  var coerceAtLeast = kotlin_kotlin.$_$.m4;
+  var coerceAtLeast = kotlin_kotlin.$_$.l4;
   var LinkedHashMap_init_$Create$ = kotlin_kotlin.$_$.r;
-  var toString_0 = kotlin_kotlin.$_$.v5;
+  var toString_0 = kotlin_kotlin.$_$.u5;
   var _Char___init__impl__6a9atx = kotlin_kotlin.$_$.c;
-  var padStart = kotlin_kotlin.$_$.h5;
+  var padStart = kotlin_kotlin.$_$.g5;
   var StringBuilder_init_$Create$ = kotlin_kotlin.$_$.v;
   var get_lastIndex = kotlin_kotlin.$_$.w1;
-  var charSequenceLength = kotlin_kotlin.$_$.o3;
-  var FunctionAdapter = kotlin_kotlin.$_$.k3;
-  var Comparator = kotlin_kotlin.$_$.a6;
+  var charSequenceLength = kotlin_kotlin.$_$.n3;
+  var FunctionAdapter = kotlin_kotlin.$_$.j3;
+  var Comparator = kotlin_kotlin.$_$.z5;
   var LinkedHashMap_init_$Create$_0 = kotlin_kotlin.$_$.s;
-  var charSequenceGet = kotlin_kotlin.$_$.n3;
+  var charSequenceGet = kotlin_kotlin.$_$.m3;
   var Char__rangeTo_impl_tkncvp = kotlin_kotlin.$_$.g;
-  var Char = kotlin_kotlin.$_$.z5;
+  var Char = kotlin_kotlin.$_$.y5;
   var Char__plus_impl_qi7pgj = kotlin_kotlin.$_$.f;
-  var constructCallableReference = kotlin_kotlin.$_$.q3;
-  var sortedWith = kotlin_kotlin.$_$.l2;
-  var first = kotlin_kotlin.$_$.v4;
-  var compareValues = kotlin_kotlin.$_$.t2;
-  var lazy = kotlin_kotlin.$_$.g6;
-  var to = kotlin_kotlin.$_$.i6;
+  var constructCallableReference = kotlin_kotlin.$_$.p3;
+  var sortedWith = kotlin_kotlin.$_$.k2;
+  var first = kotlin_kotlin.$_$.u4;
+  var compareValues = kotlin_kotlin.$_$.s2;
+  var lazy = kotlin_kotlin.$_$.f6;
+  var to = kotlin_kotlin.$_$.h6;
   var mapOf = kotlin_kotlin.$_$.e2;
-  var KProperty1 = kotlin_kotlin.$_$.r4;
-  var getPropertyCallableRef = kotlin_kotlin.$_$.u3;
-  var isDigit = kotlin_kotlin.$_$.z4;
-  var toIntOrNull = kotlin_kotlin.$_$.u5;
+  var KProperty1 = kotlin_kotlin.$_$.q4;
+  var getPropertyCallableRef = kotlin_kotlin.$_$.t3;
+  var isDigit = kotlin_kotlin.$_$.y4;
+  var toIntOrNull = kotlin_kotlin.$_$.t5;
   var mutableListOf = kotlin_kotlin.$_$.f2;
   var IllegalStateException_init_$Create$ = kotlin_kotlin.$_$.x;
-  var uppercaseChar = kotlin_kotlin.$_$.y5;
-  var get_indices = kotlin_kotlin.$_$.x4;
-  var charCodeAt = kotlin_kotlin.$_$.m3;
-  var THROW_CCE = kotlin_kotlin.$_$.d6;
+  var uppercaseChar = kotlin_kotlin.$_$.x5;
+  var get_indices = kotlin_kotlin.$_$.w4;
+  var charCodeAt = kotlin_kotlin.$_$.l3;
+  var THROW_CCE = kotlin_kotlin.$_$.c6;
   var toString_1 = kotlin_kotlin.$_$.i;
   var last = kotlin_kotlin.$_$.z1;
   var addAll = kotlin_kotlin.$_$.a1;
-  var toByte = kotlin_kotlin.$_$.h4;
-  var toByteArray = kotlin_kotlin.$_$.n2;
+  var toByte = kotlin_kotlin.$_$.g4;
+  var toByteArray = kotlin_kotlin.$_$.m2;
   var Companion_instance = kotlin_kotlin.$_$.m;
-  var initMetadataForCompanion = kotlin_kotlin.$_$.y3;
-  var enumEntries = kotlin_kotlin.$_$.u2;
-  var charArrayOf = kotlin_kotlin.$_$.l3;
-  var split = kotlin_kotlin.$_$.n5;
-  var regionMatches = kotlin_kotlin.$_$.i5;
+  var initMetadataForCompanion = kotlin_kotlin.$_$.x3;
+  var enumEntries = kotlin_kotlin.$_$.t2;
+  var charArrayOf = kotlin_kotlin.$_$.k3;
+  var split = kotlin_kotlin.$_$.m5;
+  var regionMatches = kotlin_kotlin.$_$.h5;
   var Char__toInt_impl_vasixd = kotlin_kotlin.$_$.h;
-  var isLetter = kotlin_kotlin.$_$.b5;
-  var getOrNull = kotlin_kotlin.$_$.w4;
+  var isLetter = kotlin_kotlin.$_$.a5;
+  var getOrNull = kotlin_kotlin.$_$.v4;
   var Regex_init_$Create$ = kotlin_kotlin.$_$.t;
-  var numberToChar = kotlin_kotlin.$_$.d4;
-  var isCharSequence = kotlin_kotlin.$_$.a4;
-  var trimStart = kotlin_kotlin.$_$.x5;
-  var drop = kotlin_kotlin.$_$.t4;
-  var startsWith = kotlin_kotlin.$_$.p5;
+  var numberToChar = kotlin_kotlin.$_$.c4;
+  var isCharSequence = kotlin_kotlin.$_$.z3;
+  var trimStart = kotlin_kotlin.$_$.w5;
+  var drop = kotlin_kotlin.$_$.s4;
+  var startsWith = kotlin_kotlin.$_$.o5;
   var first_0 = kotlin_kotlin.$_$.q1;
   var KtMap = kotlin_kotlin.$_$.z;
   var getValue = kotlin_kotlin.$_$.r1;
-  var last_0 = kotlin_kotlin.$_$.f5;
-  var isLetterOrDigit = kotlin_kotlin.$_$.a5;
-  var trimEnd = kotlin_kotlin.$_$.w5;
+  var last_0 = kotlin_kotlin.$_$.e5;
+  var isLetterOrDigit = kotlin_kotlin.$_$.z4;
+  var trimEnd = kotlin_kotlin.$_$.v5;
   var last_1 = kotlin_kotlin.$_$.a2;
   var joinToString = kotlin_kotlin.$_$.u1;
-  var isWhitespace = kotlin_kotlin.$_$.c5;
-  var substring = kotlin_kotlin.$_$.r5;
+  var isWhitespace = kotlin_kotlin.$_$.b5;
+  var substring = kotlin_kotlin.$_$.q5;
   var lastOrNull = kotlin_kotlin.$_$.y1;
   var drop_0 = kotlin_kotlin.$_$.l1;
   var Char__hashCode_impl_otmys = kotlin_kotlin.$_$.d;
-  var toMap = kotlin_kotlin.$_$.p2;
-  var toMap_0 = kotlin_kotlin.$_$.q2;
-  var removePrefix = kotlin_kotlin.$_$.j5;
-  var replace = kotlin_kotlin.$_$.k5;
-  var replace_0 = kotlin_kotlin.$_$.l5;
+  var toMap = kotlin_kotlin.$_$.o2;
+  var toMap_0 = kotlin_kotlin.$_$.p2;
+  var removePrefix = kotlin_kotlin.$_$.i5;
+  var replace = kotlin_kotlin.$_$.j5;
+  var replace_0 = kotlin_kotlin.$_$.k5;
   var Companion_instance_0 = kotlin_kotlin.$_$.n;
-  var decodeToString = kotlin_kotlin.$_$.s4;
+  var decodeToString = kotlin_kotlin.$_$.r4;
   var _Result___init__impl__xyqfz8 = kotlin_kotlin.$_$.j;
-  var createFailure = kotlin_kotlin.$_$.e6;
+  var createFailure = kotlin_kotlin.$_$.d6;
   var _Result___get_value__impl__bjfvqg = kotlin_kotlin.$_$.l;
   var _Result___get_isFailure__impl__jpiriv = kotlin_kotlin.$_$.k;
-  var encodeToByteArray = kotlin_kotlin.$_$.u4;
-  var toIntOrNull_0 = kotlin_kotlin.$_$.t5;
-  var startsWith_0 = kotlin_kotlin.$_$.o5;
-  var substring_0 = kotlin_kotlin.$_$.q5;
-  var toList = kotlin_kotlin.$_$.o2;
-  var fromInt = kotlin_kotlin.$_$.d3;
-  var multiply = kotlin_kotlin.$_$.f3;
-  var divide = kotlin_kotlin.$_$.b3;
-  var convertToInt = kotlin_kotlin.$_$.a3;
+  var encodeToByteArray = kotlin_kotlin.$_$.t4;
+  var toIntOrNull_0 = kotlin_kotlin.$_$.s5;
+  var startsWith_0 = kotlin_kotlin.$_$.n5;
+  var substring_0 = kotlin_kotlin.$_$.p5;
+  var toList = kotlin_kotlin.$_$.n2;
+  var fromInt = kotlin_kotlin.$_$.c3;
+  var multiply = kotlin_kotlin.$_$.e3;
+  var divide = kotlin_kotlin.$_$.a3;
+  var convertToInt = kotlin_kotlin.$_$.z2;
   var get_indices_0 = kotlin_kotlin.$_$.t1;
   var get_lastIndex_0 = kotlin_kotlin.$_$.x1;
-  var coerceIn = kotlin_kotlin.$_$.o4;
-  var roundToInt = kotlin_kotlin.$_$.l4;
-  var toShort = kotlin_kotlin.$_$.i4;
-  var coerceAtMost = kotlin_kotlin.$_$.n4;
-  var add = kotlin_kotlin.$_$.v2;
-  var subtract = kotlin_kotlin.$_$.i3;
-  var modulo = kotlin_kotlin.$_$.e3;
-  var toNumber = kotlin_kotlin.$_$.j3;
-  var sum = kotlin_kotlin.$_$.m2;
+  var coerceIn = kotlin_kotlin.$_$.n4;
+  var roundToInt = kotlin_kotlin.$_$.k4;
+  var toShort = kotlin_kotlin.$_$.h4;
+  var coerceAtMost = kotlin_kotlin.$_$.m4;
+  var add = kotlin_kotlin.$_$.u2;
+  var subtract = kotlin_kotlin.$_$.h3;
+  var modulo = kotlin_kotlin.$_$.d3;
+  var toNumber = kotlin_kotlin.$_$.i3;
+  var sum = kotlin_kotlin.$_$.l2;
   var copyOfRange = kotlin_kotlin.$_$.g1;
   var contentEquals = kotlin_kotlin.$_$.f1;
   var asReversed = kotlin_kotlin.$_$.c1;
   var emptyMap = kotlin_kotlin.$_$.n1;
   var arrayCopy = kotlin_kotlin.$_$.b1;
-  var lastIndexOf = kotlin_kotlin.$_$.e5;
-  var get_lastIndex_1 = kotlin_kotlin.$_$.d5;
-  var take = kotlin_kotlin.$_$.s5;
-  var reversed = kotlin_kotlin.$_$.m5;
+  var lastIndexOf = kotlin_kotlin.$_$.d5;
+  var get_lastIndex_1 = kotlin_kotlin.$_$.c5;
+  var take = kotlin_kotlin.$_$.r5;
+  var reversed = kotlin_kotlin.$_$.l5;
   var Char__minus_impl_a2frrh = kotlin_kotlin.$_$.e;
-  var numberToInt = kotlin_kotlin.$_$.e4;
-  var abs = kotlin_kotlin.$_$.k4;
+  var numberToInt = kotlin_kotlin.$_$.d4;
+  var abs = kotlin_kotlin.$_$.j4;
   var get_lastIndex_2 = kotlin_kotlin.$_$.v1;
-  var until = kotlin_kotlin.$_$.q4;
+  var until = kotlin_kotlin.$_$.p4;
   var emptyList = kotlin_kotlin.$_$.m1;
-  var toMutableList = kotlin_kotlin.$_$.r2;
+  var toMutableList = kotlin_kotlin.$_$.q2;
   var StringBuilder_init_$Create$_0 = kotlin_kotlin.$_$.u;
-  var bitwiseAnd = kotlin_kotlin.$_$.w2;
-  var shiftLeft = kotlin_kotlin.$_$.g3;
-  var bitwiseOr = kotlin_kotlin.$_$.x2;
+  var bitwiseAnd = kotlin_kotlin.$_$.v2;
+  var shiftLeft = kotlin_kotlin.$_$.f3;
+  var bitwiseOr = kotlin_kotlin.$_$.w2;
   var get_indices_1 = kotlin_kotlin.$_$.s1;
-  var shiftRightUnsigned = kotlin_kotlin.$_$.h3;
-  var convertToByte = kotlin_kotlin.$_$.z2;
-  var padEnd = kotlin_kotlin.$_$.g5;
+  var shiftRightUnsigned = kotlin_kotlin.$_$.g3;
+  var convertToByte = kotlin_kotlin.$_$.y2;
+  var padEnd = kotlin_kotlin.$_$.f5;
   var reversed_0 = kotlin_kotlin.$_$.i2;
   var primitiveArrayConcat = kotlin_kotlin.$_$.a;
-  var reversed_1 = kotlin_kotlin.$_$.j2;
-  var objectCreate = kotlin_kotlin.$_$.f4;
-  var ensureNotNull = kotlin_kotlin.$_$.f6;
-  var step = kotlin_kotlin.$_$.p4;
+  var objectCreate = kotlin_kotlin.$_$.e4;
+  var ensureNotNull = kotlin_kotlin.$_$.e6;
+  var step = kotlin_kotlin.$_$.o4;
   var first_1 = kotlin_kotlin.$_$.p1;
   var copyOf = kotlin_kotlin.$_$.h1;
   var copyOf_0 = kotlin_kotlin.$_$.i1;
   var fill = kotlin_kotlin.$_$.o1;
   var plus_0 = kotlin_kotlin.$_$.h2;
-  var compareTo = kotlin_kotlin.$_$.p3;
-  var defineProp = kotlin_kotlin.$_$.r3;
+  var compareTo = kotlin_kotlin.$_$.o3;
+  var defineProp = kotlin_kotlin.$_$.q3;
   var copyToArray = kotlin_kotlin.$_$.j1;
   //endregion
   //region block: pre-declaration
@@ -7790,20 +7789,21 @@
       }
        while (inductionVariable < last);
     var tmp$ret$3 = destination.toString();
-    var name = take(tmp$ret$3, 6);
+    var name = take(tmp$ret$3, 7);
     var raw = new Int8Array(((19 + body.m() | 0) + ((body.m() - 1 | 0) / 120 | 0) | 0) + 3 | 0);
     raw[0] = 103;
     // Inline function 'kotlin.text.reversed' call
+    var this_0 = padEnd(name, 7, _Char___init__impl__6a9atx(0));
     // Inline function 'kotlin.text.forEachIndexed' call
     var index_0 = 0;
-    var indexedObject = toString(reversed(isCharSequence(name) ? name : THROW_CCE()));
+    var indexedObject = toString(reversed(isCharSequence(this_0) ? this_0 : THROW_CCE()));
     var inductionVariable_0 = 0;
     while (inductionVariable_0 < charSequenceLength(indexedObject)) {
       var item = charSequenceGet(indexedObject, inductionVariable_0);
       inductionVariable_0 = inductionVariable_0 + 1 | 0;
       var _unary__edvuaz = index_0;
       index_0 = _unary__edvuaz + 1 | 0;
-      var tmp_1 = _unary__edvuaz + 2 | 0;
+      var tmp_1 = _unary__edvuaz + 1 | 0;
       // Inline function 'kotlin.code' call
       var tmp$ret$9 = Char__toInt_impl_vasixd(item);
       raw[tmp_1] = toByte(tmp$ret$9);
@@ -7863,8 +7863,8 @@
       return decode$fail(CodecDiagnosticCode_TRUNCATED_INPUT_getInstance(), 'S1 binary header is truncated', 0, raw.length);
     if (!(raw[0] === 103))
       return decode$fail(CodecDiagnosticCode_UNSUPPORTED_FORMAT_getInstance(), 'Expected S1 binary type 67', 0);
-    if (!(raw[1] === 0) || !(raw[8] === -11))
-      return decode$fail(CodecDiagnosticCode_INVALID_HEADER_getInstance(), 'S1 binary filename markers are invalid', 1, 8);
+    if (!(raw[8] === -11))
+      return decode$fail(CodecDiagnosticCode_INVALID_HEADER_getInstance(), 'S1 binary filename terminator is missing', 8, 1);
     var _iterator__ex2g4s = listOf_0([to(1, 8), to(10, 8)]).j();
     while (_iterator__ex2g4s.k()) {
       var _destruct__k2r9zo = _iterator__ex2g4s.l();
@@ -7878,48 +7878,37 @@
         return tmp0_safe_receiver;
       }
     }
-    var padding = false;
-    var inductionVariable = 2;
-    if (inductionVariable <= 7)
+    var first = 1;
+    while (first < 8 && raw[first] === 0) {
+      first = first + 1 | 0;
+    }
+    var end = 8;
+    if (first === 2)
+      while (end > first && raw[end - 1 | 0] === 0) {
+        end = end - 1 | 0;
+      }
+    // Inline function 'kotlin.text.buildString' call
+    // Inline function 'kotlin.apply' call
+    var this_0 = StringBuilder_init_$Create$();
+    var inductionVariable = end - 1 | 0;
+    var last = first;
+    if (last <= inductionVariable)
       do {
         var i = inductionVariable;
-        inductionVariable = inductionVariable + 1 | 0;
-        var c = raw[i] & 255;
-        if (c === 0)
-          padding = true;
-        else if (padding || !((65 <= c ? c <= 90 : false) || (48 <= c ? c <= 57 : false) || c === 32))
+        inductionVariable = inductionVariable + -1 | 0;
+        var c = numberToChar(raw[i] & 255);
+        if (!((_Char___init__impl__6a9atx(65) <= c ? c <= _Char___init__impl__6a9atx(90) : false) || (_Char___init__impl__6a9atx(48) <= c ? c <= _Char___init__impl__6a9atx(57) : false) || c === _Char___init__impl__6a9atx(32)))
           return decode$fail(CodecDiagnosticCode_INVALID_HEADER_getInstance(), 'S1 binary filename contains invalid characters or padding', i);
+        this_0.u6(c);
       }
-       while (inductionVariable <= 7);
-    // Inline function 'kotlin.collections.takeWhile' call
-    var this_0 = copyOfRange(raw, 2, 8);
-    var list = ArrayList_init_$Create$_0();
-    var inductionVariable_0 = 0;
-    var last = this_0.length;
-    $l$loop: while (inductionVariable_0 < last) {
-      var item = this_0[inductionVariable_0];
-      inductionVariable_0 = inductionVariable_0 + 1 | 0;
-      if (!!(item === 0))
-        break $l$loop;
-      list.i(item);
-    }
-    // Inline function 'kotlin.collections.map' call
-    var this_1 = reversed_1(list);
-    // Inline function 'kotlin.collections.mapTo' call
-    var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_1, 10));
-    var _iterator__ex2g4s_0 = this_1.j();
-    while (_iterator__ex2g4s_0.k()) {
-      var item_0 = _iterator__ex2g4s_0.l();
-      var tmp$ret$6 = new Char(numberToChar(item_0 & 255));
-      destination.i(tmp$ret$6);
-    }
-    var name = joinToString(destination, '');
+       while (!(i === last));
+    var name = this_0.toString();
     var address = imul(raw[14] & 255, 256) + (raw[15] & 255) | 0;
     var length = (imul(raw[16] & 255, 256) + (raw[17] & 255) | 0) + 1 | 0;
     // Inline function 'kotlin.Long.plus' call
-    var this_2 = fromInt(address);
-    var tmp$ret$7 = add(this_2, fromInt(length));
-    if (compare(tmp$ret$7, new Long(65536, 0)) > 0)
+    var this_1 = fromInt(address);
+    var tmp$ret$5 = add(this_1, fromInt(length));
+    if (compare(tmp$ret$5, new Long(65536, 0)) > 0)
       return decode$fail(CodecDiagnosticCode_INVALID_HEADER_getInstance(), 'S1 binary metadata exceeds the 16-bit address space', 14, 4);
     var expectedSize = ((19 + length | 0) + ((length - 1 | 0) / 120 | 0) | 0) + 3 | 0;
     if (raw.length < expectedSize)
@@ -7936,14 +7925,14 @@
       var count_0 = Math.min(120, b);
       lastChunkStart = cursor;
       // Inline function 'kotlin.repeat' call
-      var inductionVariable_1 = 0;
-      if (inductionVariable_1 < count_0)
+      var inductionVariable_0 = 0;
+      if (inductionVariable_0 < count_0)
         do {
-          var index = inductionVariable_1;
-          inductionVariable_1 = inductionVariable_1 + 1 | 0;
+          var index = inductionVariable_0;
+          inductionVariable_0 = inductionVariable_0 + 1 | 0;
           body[offset + index | 0] = toByte(swap_0(S1BinaryCodec_instance, raw[cursor + index | 0] & 255));
         }
-         while (inductionVariable_1 < count_0);
+         while (inductionVariable_0 < count_0);
       // Inline function 'kotlin.collections.plusAssign' call
       var element = new CodecDataMapping(new CodecDataRange(CodecDataKind_RAW_BYTES_getInstance(), cursor, count_0), new CodecDataRange(CodecDataKind_LOGICAL_BYTES_getInstance(), offset, count_0), 'body-data');
       mappings.i(element);
@@ -11218,6 +11207,11 @@
       return verified(OldWavCodec_instance.tn(name, startAddress, new LogicalByteSequence(bytes))).np_1.iq_1.rm();
     }
     requireS1Bin(model);
+    // Inline function 'kotlin.require' call
+    if (!(name.length <= 7)) {
+      var message_1 = 'INVALID_NAME';
+      throw IllegalArgumentException_init_$Create$(toString(message_1));
+    }
     var raw = verified(S1BinaryCodec_instance.cr(name, startAddress, new LogicalByteSequence(bytes))).dr_1;
     var signal = verified(S1SignalEncoder_instance.ep(raw));
     return verified(PcmWavWriter_instance.hq(signal.lu_1, signal.ku_1)).iq_1.rm();

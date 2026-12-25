@@ -8,7 +8,7 @@ const hex = value => value.toString(16).toUpperCase().padStart(4,"0");
 const sample = '10 PRINT "HELLO PB"\n20 FOR I=1 TO 5\n30 PRINT I\n40 NEXT I\n50 END';
 const audio = new Audio();
 const limit = 65536;
-let worker, timer, url, playbackUrl, revision = 0, bank = 0;
+let worker, timer, url, revision = 0, bank = 0;
 
 function showStatus(title, error = "", state = "idle") {
     $("previousWav").hidden = !$("previousDownload").hasAttribute("href") || state==="ok" || state==="checking";
@@ -28,8 +28,6 @@ function reset() {
     if (url) {
         audio.removeAttribute("src");
         audio.load();
-        if (playbackUrl) URL.revokeObjectURL(playbackUrl);
-        playbackUrl = null;
         // Retain only the last successful download until its replacement is ready.
         const previous=$("previousDownload");
         previous.href=url;
@@ -45,38 +43,12 @@ function reset() {
     $("time").textContent = "0:00";
     $("size").textContent = "";
     label("steps",()=>"");
-    $("meter").value = 0;
+    $("stepGauges").hidden=true;
+    $("stepNotice").hidden=true;
 }
 function clock(seconds) {
     return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
 }
-// SHARP emits canonical 8 kHz unsigned 8-bit mono PCM. Its 4 kHz leader
-// sits at Nyquist and can disappear in the browser's resampling filter.
-// Hold each sample for three frames at 24 kHz, preserving all pulse edges.
-function sharpPlayback(wav) {
-    const header = wav.slice(0,44);
-    const view = new DataView(header.buffer);
-    const size = (wav.length - 44) * 3;
-    view.setUint32(4,36 + size,true);
-    view.setUint32(24,24000,true);
-    view.setUint32(28,24000,true);
-    view.setUint32(40,size,true);
-    const parts = [header];
-    // Blob copies each chunk, so reuse a bounded scratch buffer for large BINs.
-    const chunk = new Uint8Array(65536 * 3);
-    for (let i=44; i<wav.length;) {
-        let n=0;
-        while (n<chunk.length && i<wav.length) {
-            const value=wav[i++];
-            chunk[n++]=value;
-            chunk[n++]=value;
-            chunk[n++]=value;
-        }
-        parts.push(new Blob([chunk.subarray(0,n)]));
-    }
-    return new Blob(parts,{type:"audio/wav"});
-}
-
 function ready(wav, name) {
     const previous=$("previousDownload");
     if(previous.hasAttribute("href")){
@@ -84,15 +56,14 @@ function ready(wav, name) {
         previous.removeAttribute("href");
     }
     url = URL.createObjectURL(new Blob([wav], {type: "audio/wav"}));
-    if (sharp()) playbackUrl = URL.createObjectURL(sharpPlayback(wav));
-    audio.src = playbackUrl || url;
+    audio.src = url;
     $("toPlayer").hidden=false;
     $("download").href = url;
     $("download").download = name + ".wav";
     $("download").dataset.description=[$("model").value.toUpperCase(),$("kind").value.toUpperCase(),name+".wav"].join(" · ");
     $("download").setAttribute("aria-disabled", "false");
     $("size").textContent = (wav.length / 1000).toFixed(0) + " KB";
-    $("seek").max = (wav.length - 44) / (sharp()?8000:22050);
+    $("seek").max = (wav.length - 44) / (sharp()?48000:22050);
     $("time").textContent = clock(Number($("seek").max));
     $("play").disabled = $("seek").disabled = false;
     showStatus(()=>tr("✓ チェック完了","✓ Ready"), "", "ok");
@@ -135,7 +106,7 @@ function update() {
         const job = {op:"encode",model:$("model").value,name,kind:$("kind").value};
         if (binary()) Object.assign(job,{bytes:binaryBytes,startAddress});
         else job.text=source;
-        if (!sharp()) Object.assign(job,{format:all?"SAVE A":"SAVE",bank,expanded:$("memory").value==="1568"});
+        if (!sharp()) Object.assign(job,{format:all?"SAVE A":"SAVE",bank});
         worker=requestJob($("vendor").value,job,response=>{
             if (token!==revision) return;
             clearTimeout(timer);
@@ -144,10 +115,12 @@ function update() {
                 bank = data.bank;
                 $("bank").replaceChildren(...(all ? [new Option(tr("全バンク","All banks"), "")] :
                     data.banks.map(id => new Option("P" + id, id, false, id === bank))));
-                const max = Number($("memory").value);
-                $("meter").max = max;
-                $("meter").value = data.steps;
-                label("steps",()=>data.steps + " / " + max + tr(" ステップ"," steps"));
+                const {steps}=data;
+                label("steps",()=>steps.toLocaleString("en-US")+tr(" ステップ"," steps"));
+                const gauge=$("stepMeter");
+                gauge.value=Math.min(steps,gauge.max);
+                $("stepGauges").hidden=false;
+                $("stepNotice").hidden=steps<=gauge.max;
                 const lines = data.lines;
                 label("count",()=> (all ? tr("全バンク","All banks") : "P" + bank) + " · " + lines + tr(" 行",lines===1?" line":" lines"));
             }
@@ -224,7 +197,7 @@ $("source").oninput = update;
 $("name").oninput = update;
 $("name").onblur = () => { $("name").value = $("name").value.toUpperCase(); };
 $("bank").onchange = () => { bank = Number($("bank").value); update(); };
-for (const id of ["memory","single","all"]) $(id).onchange = update;
+for (const id of ["single","all"]) $(id).onchange = update;
 $("clear").onclick = () => { loadSource("", "UNTITLED.bas", "PROGRAM"); $("source").focus(); };
 $("sample").onclick = () => loadSource(sharp()?'10 PRINT "HELLO"\n20 END':sample, "SAMPLE.bas", "SAMPLE");
 $("play").onclick = async () => {

@@ -1,8 +1,8 @@
 {
   "api": "0.1",
   "vendor": "casio",
-  "version": "0.1.0-c3",
-  "sourceCommit": "1b4c380d3aab38557a6088150fbf246679f987b0",
+  "version": "0.1.1-c3",
+  "sourceCommit": "185e2e363602fcc3bfe37bd8a45d411f5684285e",
   "dirty": false,
   "changes": "",
   "entry": "worker.mjs",
@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "kotlin-kotlin-stdlib.mjs",
-      "sha256": "67816bd4b127ad77f6cce340171d6586d5e05bad8c2872135a1c180819e038f3"
+      "sha256": "624874dd7e8e9bbdb801b22f85a31c1f8c07b57da6296b8f146116493f51fe8f"
     },
     {
       "path": "pokecom-go-pb-pb-core.mjs",
@@ -22,7 +22,7 @@
     },
     {
       "path": "pokecom-go-pb-web-converter.mjs",
-      "sha256": "35808870c4c7f4a1637fa21401add0a6e8ce4c8ffe5386a1e12e05df23e8251a"
+      "sha256": "c51b60e913e5d33a8a4ce9218bf9685981c7029083d2649e343f237785b852f7"
     },
     {
       "path": "stream.mjs",
@@ -30,11 +30,11 @@
     },
     {
       "path": "version.mjs",
-      "sha256": "c55440cd60c0a2eed3b4ff09acb9598af0784cd258d2436efadce1e1d34ea97a"
+      "sha256": "786911a9b4ad13f245470e9e786f4d4f34021db7eddfe5d888237905a07bcedb"
     },
     {
       "path": "adapter.mjs",
-      "sha256": "0fb2899ca6fa406f61f25d37a22c5d389f72a7e398c6b0a6f383fa0dfe5fcf61"
+      "sha256": "2b890624b503a4d95211a43ce745d0d439290093a042f14be8cfb62facf40010"
     },
     {
       "path": "worker.mjs",

@@ -1,12 +1,18 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 
-async function save(page,id,name,expected){
+async function save(page,id,name,expected,format){
     await page.locator("#"+id).click();
     const field=page.locator("#saveName");
     await field.waitFor();
+    const menu=page.locator("#saveFormat");
+    if(await menu.isVisible()){
+        assert.equal(await menu.inputValue(),"dmp");
+        assert.equal(await page.locator("#saveExtension").innerText(),".dmp");
+        if(format)await menu.selectOption(format);
+    }else assert(!format);
     const suffix=await page.locator("#saveExtension").innerText();
-    assert.match(suffix,/^\.(wav|bas|bin)$/);
+    assert.match(suffix,/^\.(wav|bas|bin|dmp|hex)$/);
     if(name!==undefined)await field.fill(name);
     const fileName=expected??(await field.inputValue())+suffix;
     const [file]=await Promise.all([page.waitForEvent("download"),page.locator("#confirmSave").click()]);

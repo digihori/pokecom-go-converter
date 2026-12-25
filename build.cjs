@@ -2,8 +2,8 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const hash = data => crypto.createHash('sha256').update(data).digest('hex');
 const pins = {
-  casio:'d5d3f0fe73a7d00aca42804bede7b75a5371eb5c6ce9704091aba0b0a99ae6be',
-  sharp:'839a6b1445abf894539137640f1325265321066f0f3918e05721bb34021f9fcf'
+  casio:'cca48c3fb134bfdc0b997e6136841d1845c8281c2c03bd2d504b1231a1d2bed6',
+  sharp:'97c2d764f6e5dd96e64966b7de775b43559bb635265ec4333a28bb3493311173'
 };
 const versions = {};
 for (const [vendor,pin] of Object.entries(pins)) {
@@ -12,18 +12,19 @@ for (const [vendor,pin] of Object.entries(pins)) {
   if (hash(raw)!==pin) throw Error(vendor+' manifest mismatch');
   const {api,vendor:id,version,sourceCommit,files,capabilities,dirty,entry,type} = JSON.parse(raw);
   if (api!=='0.1' || vendor!==id) throw Error('API mismatch');
-  if (vendor==='casio' && (version!=='0.1.0-c3' || dirty!==false ||
-      sourceCommit!=='1b4c380d3aab38557a6088150fbf246679f987b0' ||
+  if (vendor==='casio' && (version!=='0.1.1-c3' || dirty!==false ||
+      sourceCommit!=='185e2e363602fcc3bfe37bd8a45d411f5684285e' ||
       entry!=='worker.mjs' || type!=='module' || files.length!==8))
     throw Error('Unexpected CASIO C3 release');
-  if (vendor==='sharp' && (version!=='s3-bin-1' || dirty!==false ||
-      sourceCommit!=='6431ca7d87f47e9dc92feb1f98d3e9bd5d46d61b' ||
+  if (vendor==='sharp' && (version!=='s3-bin-2' || dirty!==false ||
+      sourceCommit!=='829120b4e676f8bfd078563f758900566747cbdd' ||
       entry!=='sharp.js' || files.length!==3 || capabilities.length!==25))
     throw Error('Unexpected SHARP engine release');
   for (const file of files) {
     if (hash(fs.readFileSync(dir+file.path))!==file.sha256) throw Error(file.path+' mismatch');
   }
-  versions[vendor]={api,vendor,version,sourceCommit,capabilities};
+  const webCaps=vendor==='sharp' ? require('./site/sharp-output.mjs').sharpCapabilities(capabilities) : capabilities;
+  versions[vendor]={api,vendor,version,sourceCommit,capabilities:webCaps};
 }
 const out = 'build/local/';
 const assets = [], digest = crypto.createHash('sha256');

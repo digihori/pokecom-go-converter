@@ -31,6 +31,7 @@
             if ($(id) instanceof HTMLAnchorElement) click.call($(id));
             else $(id).click();
             check($("saveDialog").open,"dialog");
+            if(ext==="bin")select("saveFormat","bin");
             $("saveName").value="bad/name";
             $("confirmSave").click();
             check(!link && $("saveError").textContent,"validation");
@@ -43,13 +44,11 @@
     const ready=()=>until(()=>$("download").hasAttribute("href"),"encode");
     async function leader(){
         const raw=await save("download","wav");
-        const player=await blobs.get(audio.src).arrayBuffer();
-        check(new DataView(raw).getUint32(24,true)===8000,"rate");
-        check(new DataView(player).getUint32(24,true)===24000,"playRate");
-        const src=new Uint8Array(raw,44),dst=new Uint8Array(player,44);
-        check(dst.length===3*src.length && dst.every((b,i)=>b===src[Math.floor(i/3)]),"wave");
+        check(audio.src===$("download").href,"sameWav");
+        check(new DataView(raw).getUint32(24,true)===48000,"rate");
+        check(new Uint8Array(raw,44).every(v=>v===26 || v===230),"wave");
         const ctx=new OfflineAudioContext(1,48000,48000);
-        const pcm=(await ctx.decodeAudioData(player)).getChannelData(0);
+        const pcm=(await ctx.decodeAudioData(raw)).getChannelData(0);
         let x=0,y=0;
         for(let i=4800;i<9600;i++){
             x+=pcm[i]*Math.cos(Math.PI*i/6);

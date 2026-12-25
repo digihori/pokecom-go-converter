@@ -1,6 +1,6 @@
 # SHARP担当の作業票
 
-現行版は [s3-bin-1 確定記録](sharp-frozen.md) を参照。以下は確定前の作業記録。
+現行版は [s3-bin-2 統合記録](sharp-frozen.md) を参照。以下は確定前の作業記録。
 
 
 [入口](README.md) · [製品仕様](product.md) · [逐次処理](streaming.md) · [契約](contract.md) · [引き継ぎ](integration.md)

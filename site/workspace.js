@@ -25,17 +25,14 @@ function setModels(vendor,model,kind,direction) {
     const available=binSpec && binSpec.directions.includes(direction);
     kind.options[1].disabled=!available;
     if(!available)kind.value="basic";
-    return binSpec;
 }
 function configureWriter(){
-    const binSpec=setModels($("vendor"),$("model"),$("kind"),"encode");
+    setModels($("vendor"),$("model"),$("kind"),"encode");
     document.body.classList.toggle("sharp",sharp());
     document.body.classList.toggle("bin",binary());
     $("sharpNote").hidden=!sharp();
     $("binary").hidden=!binary();
-
-
-    $("name").maxLength=binary() && binSpec.format!=="OLD"?6:sharp()?7:8;
+    $("name").maxLength=sharp()?7:8;
     renderContext();
 }
 function configureReader(){
@@ -56,7 +53,7 @@ function renderContext(){
     document.querySelector(".wide small").textContent=printable
         ? tr("半角英数字・記号で最大7文字","Up to 7 printable ASCII characters")
         : tr("半角英数字・最大"+max+"文字","Up to "+max+" letters or digits");
-    document.querySelector(".spec").textContent=sharp()?"8 kHz · 8 bit · Mono":"22.05 kHz · 8 bit · Mono · "+tr("正弦波","Sine");
+    document.querySelector(".spec").textContent=sharp()?"48 kHz · 8 bit · Mono · "+tr("矩形波","Square")+" 80%":"22.05 kHz · 8 bit · Mono · "+tr("正弦波","Sine");
     const auto=$("autoDetect").checked;
     const mix=$("decodeVendor").value==="sharp" && $("decodeKind").value==="basic";
     $("track").options[0].textContent=!auto && mix ? tr("左右平均","Mix channels") : tr("自動","Auto");
@@ -261,7 +258,7 @@ function showRecording(data){
                 +" · "+segment.byteCount+tr(" バイト · "," bytes · ")+tr("フレーム ","frames ")+segment.firstFrame+"–"+segment.endFrame;
         }).join("\n"));
     }
-    label("saveResult",()=>isBin?tr("BIN 保存","Save BIN"):tr("BAS 保存","Save BAS"));
+    label("saveResult",()=>isBin?tr("ファイルに保存","Save file"):tr("BAS 保存","Save BAS"));
     $("toResult").hidden=$("recovered").hidden=false;
     const preview=$("preview");
     if(isBin)showDump(preview,data.bytes,m.startAddress);
@@ -274,7 +271,7 @@ function showRecording(data){
 // A complete 16-bit address space fits in 4096 rows. Keep one text node
 // so selection and copy include rows outside the scroll area.
 const byteHex=Array.from({length:256},(_,i)=>i.toString(16).toUpperCase().padStart(2,"0"));
-function showDump(element,bytes,address){
+function formatDump(bytes,address){
     const data=new Uint8Array(bytes);
     const lines=[];
     for(let i=0;i<data.length;i+=16){
@@ -283,7 +280,10 @@ function showDump(element,bytes,address){
         for(let j=i;j<end;j++)row+=" "+byteHex[data[j]];
         lines.push(row);
     }
-    const text=lines.join("\n");
+    return lines.join("\n");
+}
+function showDump(element,bytes,address){
+    const text=formatDump(bytes,address);
     if(element.textContent!==text){
         element.textContent=text;
         element.scrollTop=element.scrollLeft=0;

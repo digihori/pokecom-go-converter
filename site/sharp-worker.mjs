@@ -1,11 +1,12 @@
 import "./engine/sharp/kotlin-kotlin-stdlib.js";
 import "./engine/sharp/sharp-s1.js";
 import "./engine/sharp/sharp.js";
+import {sharpCapabilities,sharpWav} from "./sharp-output.mjs";
 import {wave, slices} from "./wave.mjs";
 
 const engine = globalThis.SharpConverter;
 const version = engine.getVersion();
-const capabilities = engine.capabilities();
+const capabilities = sharpCapabilities(engine.capabilities());
 const fail = code => {throw Object.assign(Error(code),{diagnostic:code})};
 let active;
 
@@ -120,6 +121,19 @@ async function decodeBasic(job,pcm,signal,progress) {
     } finally { decoder.cancel(); }
 }
 
+// A clean 48 kHz Web export ends on a six-frame boundary. An editor
+// prepending silence can shift the decoder's sampling phase. Only trim
+// confirmed leading silence, never add samples to a potentially cut tail.
+async function outputPhase(pcm){
+    const {sampleRate,bits,channels,totalFrames}=pcm.fmt;
+    const offset=totalFrames%6;
+    if(sampleRate!==48000 || bits!==8 || channels!==1 || !offset || totalFrames<12)return 0;
+    const head=await pcm.read(0,offset);
+    if(!head.every(v=>v===-128))return 0;
+    const tail=await pcm.read(totalFrames-12,12);
+    return tail.every((v,i)=>v===(i<6?-26:26))?offset:0;
+}
+
 async function execute(job,signal,progress) {
     const {op,model,kind,name,startAddress}=job;
     if (job.api!==version.api || job.vendor!==version.vendor) fail("API_MISMATCH");
@@ -131,8 +145,7 @@ async function execute(job,signal,progress) {
     if (op==="encode" || op==="validate") {
         if (!spec.directions.includes("encode")) fail("UNSUPPORTED_OPERATION");
         const bin=kind==="bin";
-        const max=bin && format!=="OLD"?6:7;
-        if(typeof name!=="string" || name.length>max || !(bin || format==="OLD"?/^[A-Z0-9]*$/:/^[ -~]*$/).test(name))
+        if(typeof name!=="string" || name.length>7 || !(bin || format==="OLD"?/^[A-Z0-9]*$/:/^[ -~]*$/).test(name))
             fail("INVALID_NAME");
         if(bin && (!(job.bytes instanceof ArrayBuffer) || !job.bytes.byteLength || !Number.isInteger(startAddress) ||
             startAddress<0 || startAddress+job.bytes.byteLength>65536)) fail("ADDRESS_RANGE");
@@ -140,7 +153,7 @@ async function execute(job,signal,progress) {
         const wav=bin ? engine.encodeBin(model,name,startAddress,new Int8Array(job.bytes)) :
             engine.encodeBasic(model,name,job.text);
         const meta=bin?{name,startAddress,endAddress:startAddress+job.bytes.byteLength-1,size:job.bytes.byteLength}:{name};
-        return {format,meta,...(op==="encode"?{kind:"wav",bytes:wav.buffer}:{})};
+        return {format,meta,...(op==="encode"?{kind:"wav",bytes:sharpWav(wav)}:{})};
     }
     if (!["decode","analyze"].includes(op)) fail("UNSUPPORTED_OPERATION");
     const pcm=await wave(job.file,signal);
@@ -148,8 +161,20 @@ async function execute(job,signal,progress) {
     if(job.channel===1 && pcm.fmt.channels===1) fail("INVALID_CHANNEL");
     if (encoding!=="pcm" || ![8,16].includes(bits) || ![8000,16000,24000,32000,44100,48000].includes(sampleRate))
         fail("UNSUPPORTED_PCM");
-    const result=kind==="bin" ? await decodeBin(job,pcm,signal,progress)
-        : await decodeBasic(job,pcm,signal,progress);
+    const offset=await outputPhase(pcm);
+    const input=offset ? {
+        fmt:{...pcm.fmt,totalFrames:pcm.fmt.totalFrames-offset},
+        read:(first,n)=>pcm.read(first+offset,n)
+    } : pcm;
+    const report=offset ? p=>progress({...p,processedFrames:p.processedFrames+offset,totalFrames:pcm.fmt.totalFrames}) : progress;
+    let result;
+    try {
+        result=await (kind==="bin"?decodeBin:decodeBasic)(job,input,signal,report);
+    } catch(error) {
+        if(offset && Number.isInteger(error.frameOffset))error.frameOffset+=offset;
+        throw error;
+    }
+    result.meta.pcm=pcm.fmt;
     if (job.detect && kind==="bin") {
         result.models=capabilities.filter(c=>c.kind==="bin" && c.format===format).map(c=>c.model);
         result.model=model;

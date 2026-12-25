@@ -35,7 +35,7 @@ for(const {model,format,script} of models){
         const r=await run(model,"decode",{file});
         assert.equal(r.format,format);
         assert.equal(r.meta.name,name);
-        assert.equal(r.meta.pcm.sampleRate,8000);
+        assert.equal(r.meta.pcm.sampleRate,48000);
         assert.equal(r.meta.pcm.bits,8);
         assert.equal(r.meta.pcm.channels,1);
         assert.deepEqual((await run(model,"encode",{text:r.text})).bytes,encoded.bytes,model+" WAV");

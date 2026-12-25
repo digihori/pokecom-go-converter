@@ -62,11 +62,15 @@ for(const n of [1,7,8,9,79,80,81,1024,65536]){
     assert.equal(wav.format,"OLD");
     assert.equal(wav.meta.endAddress,65535);
     const b=Buffer.from(wav.bytes);
-    assert.equal(b.readUInt32LE(24),8000);
+    assert.equal(b.readUInt32LE(24),48000);
     assert.equal(b.readUInt16LE(22),1);
     assert.equal(b.readUInt16LE(34),8);
-    assert.equal(b.length,44+16384+304*(19+n+Math.floor(n/8)));
-    if([7,8,81].includes(n))assert.deepEqual(b.subarray(44),fixture(n).subarray(44,-512));
+    assert.equal(b.length,44+6*(16384+304*(19+n+Math.floor(n/8))));
+    if([7,8,81].includes(n)){
+        const ref=fixture(n).subarray(44,-512);
+        assert.equal(b.length,44+6*ref.length);
+        assert(b.subarray(44).every((level,i)=>level===(ref[Math.floor(i/6)]?230:26)));
+    }
     const decoded=await run(new Blob([b]));
     assert.equal(decoded.event,"result",JSON.stringify(decoded.diagnostics));
     assert.equal(decoded.meta.startAddress,fields.startAddress);

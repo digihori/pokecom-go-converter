@@ -104,6 +104,7 @@ async function run() {
         await require("./integration.cjs")(page);
         await require("./test-detection.cjs")(page);
         await require("./test-diagnostics.cjs")(page);
+        await require("./test-steps.cjs")(page);
         const player=await context.newPage();
         player.setDefaultTimeout(10000);
         await player.goto(url);

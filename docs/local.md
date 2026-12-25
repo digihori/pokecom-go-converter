@@ -41,13 +41,15 @@ PC幅では解析結果と入力欄を左右に配置。スマホ幅では作成
 
 ### ファイル名を指定して保存
 
-WAV作成画面の「BAS を保存」「WAV をダウンロード」、前回作成したWAVのリンク、解析結果の「BAS 保存」「BIN 保存」でファイル名を確認できる。初期値はテープ名を基にし、空の場合は PROGRAM とする。日本語や空白を使える。拡張子は形式ごとに固定し、同じ拡張子を入力しても重複させない。ファイル名の変更はテープ名、BASIC本文、バイナリー、作成済みWAVには反映しない。
+WAV作成画面の「BAS を保存」「WAV をダウンロード」、前回作成したWAVのリンク、解析結果の「BAS 保存」「ファイルに保存」でファイル名を確認できる。初期値はテープ名を基にし、空の場合は PROGRAM とする。日本語や空白を使える。SHARPのOLD BIN・S1 BINでは保存のたびにDMPを初期選択する。DMPとHEXは同一のアドレス付き16進ダンプ（1行最大16バイト、UTF-8、LF終端）で、Intel HEXは入力のみ。BINは元のバイト列をそのまま保存する。拡張子は形式に合わせて自動で付け、同じ拡張子を入力しても重複させない。ファイル名の変更はテープ名、BASIC本文、バイナリー、作成済みWAVには反映しない。
 
 「保存」またはEnterでダウンロードし、「キャンセル」またはEscで閉じる。保存場所や同名ファイルの扱いはブラウザ側の設定に従う。空の名前、パス区切りなどの禁止文字、末尾のピリオド、拡張子を含めUTF-8で255バイトを超える名前は修正を促す。
 
 ### 再生と入力
 
-SHARPのブラウザ再生には専用の24 kHz WAVを使う。保存用の8 kHz PCMでは4 kHzのリードインがナイキスト周波数に一致し、Chromeの再生時に強く減衰した。再生用は各サンプルの値を3フレーム連続で保持し、パルスの時間幅と再生時間を保つ。ダウンロードはエンジン出力のまま。CASIOは従来どおり再生・保存に同じWAVを使う。
+SHARPのOLD・S1・S2 BASICとOLD・S1 BINは、48 kHz、8 bit、モノラルの矩形波（振幅80%）で出力する。共通Workerでエンジン内部の8 kHz信号の各サンプルを6フレームの26または230に変換する。4 kHzのリードインは1周期12フレーム、2 kHzは24フレーム。再生時間は同じで、PCMサイズは旧保存版の6倍。再生と保存は同じBlob URLを使う。CASIOの出力は従来どおり。
+
+`node test-sharp-output.mjs` は25組の機種・形式で自動判別と往復を検査する。テープ名 TEST25 の10行のBASICは、PC-1245、PC-1401、PC-1360Kでロードできた試料のSHA-256と照合する。先頭に無音を足した48 kHz・8 bitモノラルの試料では、末尾が出力の矩形波に一致する場合、最初の無音を最大5フレーム読み飛ばして位相を合わせる。復元時の進捗と診断位置は元の録音を基準にする。
 
 `test-offline.cjs` から `test-playback.cjs` を実行し、Chromeの再生ボタンから約0.45秒後にWeb Audio（48 kHz）で4 kHz成分を測る。PC-1245・1401・1360KのBASICとPC-1245・1401のBINで再生用PCM、再生時間、保存用WAVの全バイトを照合する。出力は消音し、スピーカーやポケコン実機への入力は測定しない。
 
@@ -97,7 +99,7 @@ DMPは4桁の番地の後に空白またはコロンを置く。セミコロン�
 - 診断はコピーできる。表示言語の切替で再解析は行わず、再試行やファイル変更で前回の診断を消去する。
 - 無信号・同期不良・検査値不一致などの場合は、別のWorkerが録音全体を最大65,536フレームずつ再読する。追加測定は中止可能。成功時やRIFFの長さが不正な場合は実行しない。測定に失敗しても元の診断を残す。
 - ピークはチャンネルごとの最大絶対値をフルスケール基準のdBFSで示す。全ゼロ、一定値、−40 dBFS未満、同一極性の上限または下限が3サンプル以上続く場合に案内を出す。これらは目安。矩形波も上限に達する場合がある。測定だけで音割れや失敗原因を確定せず、音量の補正は行わない。
-- 現行版の診断コード、CASIOの構文・入力文言71種と可変の容量・重複エラーを日英で扱う。既知の文言を共通側で対応付け、新しい未登録の文言には選択言語で一般案内を表示する。例外の全文を診断に含めない。エンジン更新時には対応表も点検する。
+- 現行版の診断コード、CASIOの構文・入力文言71種と可変の重複エラーを日英で扱う。既知の文言を共通側で対応付け、新しい未登録の文言には選択言語で一般案内を表示する。例外の全文を診断に含めない。エンジン更新時には対応表も点検する。
 - `node test-client.cjs` と `node test-levels.mjs` で辞書と信号測定を試験。Chromeの `node test-offline.cjs` には、日英の行・列表示、バンクと構文、無音、切断、検査値不一致、診断コピーの照合を含める。コピー試験ではテスト用クリップボードを使用する。
 
 ## 起動と試験
@@ -106,6 +108,7 @@ DMPは4桁の番地の後に空白またはコロンを置く。セミコロン�
 
 ```sh
 node build.cjs
+node test-sharp-output.mjs
 node test-prefix.mjs
 node test-machine-code.mjs
 node test.cjs
@@ -144,12 +147,16 @@ node test-offline.cjs
 ## 引き継ぎ
 
 - 共通 Web 基準 a68c59d9a43004d796e2b02eddb2c02147e52415。API 0.1 案のローカル試験。build.cjs で manifest と全 JS の SHA-256 を検証し、build/local/ の PWA 資産一覧・キャッシュ版を生成。Worker は実行前に API・メーカー・版・基準 SHA を照合する。
-- CASIO [確定版](#casio-c3) 1b4c380d3aab38557a6088150fbf246679f987b0、0.1.0-c3、dirty=false。site/engine/casio/manifest.json の SHA-256 は d5d3f0fe73a7d00aca42804bede7b75a5371eb5c6ce9704091aba0b0a99ae6be。C3 Worker が RIFF と逐次処理を担当。PB-100、PB-110 の SAVE と SAVE A。旧 convert の回帰試験は worker.js 経由。
-- SHARP [確定版](sharp-frozen.md) 6431ca7d87f47e9dc92feb1f98d3e9bd5d46d61b、s3-bin-1、dirty=false。site/engine/sharp/manifest.json の SHA-256 は 839a6b1445abf894539137640f1325265321066f0f3918e05721bb34021f9fcf。共通側で sharp-worker.mjs を追加。14機種 BASIC、うち10機種 S1 BIN、PC-1245 は OLD BIN 双方向。自動判別と手動指定に対応。BIN は wave.mjs で均等分割し、WebAssembly SIMD 有効時の S1 BIN 高レート16 bitは最大262,144フレーム（ステレオ1 MiB）、その他は最大65,536フレーム単位で供給。内部処理は最大65,536フレームずつ。位置は元の PCM 基準。[BASICは全形式で逐次復元](sharp-basic-stream.md)。左右平均またはチャンネル指定。BIN は16ビット番地内のみ、実行番地なし。
+- CASIO [確定版](#casio-c3) 185e2e363602fcc3bfe37bd8a45d411f5684285e、0.1.1-c3、dirty=false。site/engine/casio/manifest.json の SHA-256 は cca48c3fb134bfdc0b997e6136841d1845c8281c2c03bd2d504b1231a1d2bed6。C3 Worker が RIFF と逐次処理を担当。PB-100、PB-110 の SAVE と SAVE A。旧 convert の回帰試験は worker.js 経由。
+- SHARP [統合版](sharp-frozen.md) 829120b4e676f8bfd078563f758900566747cbdd、s3-bin-2、dirty=false。site/engine/sharp/manifest.json の SHA-256 は 97c2d764f6e5dd96e64966b7de775b43559bb635265ec4333a28bb3493311173。共通側で sharp-worker.mjs を追加。14機種 BASIC、うち10機種 S1 BIN、PC-1245 は OLD BIN 双方向。自動判別と手動指定に対応。BIN は wave.mjs で均等分割し、WebAssembly SIMD 有効時の S1 BIN 高レート16 bitは最大262,144フレーム（ステレオ1 MiB）、その他は最大65,536フレーム単位で供給。内部処理は最大65,536フレームずつ。位置は元の PCM 基準。[BASICは全形式で逐次復元](sharp-basic-stream.md)。左右平均またはチャンネル指定。BIN は16ビット番地内のみ、実行番地なし。
 - Chrome 390×844 相当で旧版の保存・下書き・再起動・更新、オフライン状態の PB-100・PB-110 SAVE／SAVE A、PC-1245・1350・1360K BASIC、PC-1360K BIN（FF00〜FFFF）、範囲超過、中止と再実行、ファイルの再読み込み、再生成 WAV 一致、BAS／BIN／WAV 保存を確認。旧版の IndexedDB と scope を維持。編集中のBASIC本文は同じタブで設定を切り替えても保持する。再読み込み後は初期サンプルで開始する。テストで外部 HTTP 通信を検出せず。版不一致と遅延応答は模擬 Worker の単体試験。RIFF 異常長、奇数長チャンク、重複 data、分割境界は単体試験。
 - 未判定はAndroid実機・iPhoneの高レート入力でのロック復帰、SHARPの追加実録音、全機種実機、正式なリリース更新。SHARP の入力 PCM は合成試験の 8 kHz・8 bit・モノラルを基準にし、高レート等は試験扱い。機種ごとの実機試験前に本番へ反映しない。
 
 ## CASIO C3
+
+共通Webでは 0.1.1-c3 を使用。メモリ選択を廃止し、SAVE は選択バンク、SAVE A は全バンク合計の使用ステップ数を標準544の目盛りと拡張1,568の右端を持つ1本のゲージに表示する。1,568を超えた場合のみ実機容量の確認を促す。容量によるWAV作成制限はなく、構文やテープ名の検査は継続する。旧単体版の容量判定は維持。
+
+採用ZIPは `casio-c3-cca48c3fb134.zip`（SHA-256 `ff529d874e61887ccaf8a91ee39234a02c3cd984ac562f0e5f70760172c99216`）。以下は旧版 0.1.0-c3 の引き継ぎ時の記録。
 
 2026-12-22、pokecom-go-pb main の[引き継ぎ資料と測定記録](https://github.com/digihori/pokecom-go-pb/tree/320b27fd9429fd34e6301f1e50244e09f330b904/docs/develop)を確認。資料コミットと実装の sourceCommit は別。再コンパイルせず web-converter/build/c3/casio-c3-d5d3f0fe73a7.zip（SHA-256 `c096921cdfb213ced23deb91e5eb759a3f7bd5c85a0a2f6c0cb3efbd3362f191`）を展開。Git 登録済み web-converter-casio-c3-manifest.json とバイト一致。site/engine/casio/ の全9ファイルをキャッシュ対象に指定し、SHARP のランタイムと分離した。SHARP 担当の直近の報告は上記検証版まで。
 

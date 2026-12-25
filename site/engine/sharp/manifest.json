@@ -1,22 +1,22 @@
 {
   "api": "0.1",
   "vendor": "sharp",
-  "version": "s3-bin-1",
-  "sourceCommit": "6431ca7d87f47e9dc92feb1f98d3e9bd5d46d61b",
+  "version": "s3-bin-2",
+  "sourceCommit": "829120b4e676f8bfd078563f758900566747cbdd",
   "dirty": false,
   "entry": "sharp.js",
   "files": [
     {
       "path": "kotlin-kotlin-stdlib.js",
-      "sha256": "c3dbc29561264ef54c194938c4f866ba1b84f7e470d2f9693efc842ea787c18e"
+      "sha256": "1699e627b96c1cd2030747d95491a890940a8f1d6159dedf2584b0ba94dd914e"
     },
     {
       "path": "sharp-s1.js",
-      "sha256": "c73a85f3857b296e079cfbb79566d7004e6e233ae7f40da388e45c1d13bb415f"
+      "sha256": "f896c020ce47add7cd936b11414c934a3976d002d5b31987022ecf9e84d72024"
     },
     {
       "path": "sharp.js",
-      "sha256": "4163c191fc1d2b11a447e38cf6bd8b3a6aad2cd7fec2b3ceeac0529d8cab7590"
+      "sha256": "6350b87595b0ac6b0bd39cedc79f0b7392a6fe414219e3d485dfd25b34e7d87e"
     }
   ],
   "capabilities": [

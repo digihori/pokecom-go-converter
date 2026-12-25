@@ -44,21 +44,20 @@ module.exports=async function testPlayback(page){
                 sin+=samples[i]*Math.sin(phase);
                 cos+=samples[i]*Math.cos(phase);
             }
-            const bytes=async id=>Array.from(new Uint8Array(await blobs.get(id).arrayBuffer()));
-            return {level:2*Math.hypot(sin,cos)/samples.length,play:await bytes(audio.src),download:await bytes($("download").href),
+            const download=Array.from(new Uint8Array(await blobs.get(audio.src).arrayBuffer()));
+            return {level:2*Math.hypot(sin,cos)/samples.length,sameUrl:audio.src===$("download").href,download,
                 duration:audio.duration,source:$("source").value,name:$("name").value};
         });
         await el("play").click();
         const original=Buffer.from(kind==="basic"?core.encodeBasic(model,out.name,out.source):
             core.encodeBin(model,out.name,0x8000,new Int8Array(bin)));
-        const play=Buffer.from(out.play);
+        assert(out.sameUrl);
+        const play=Buffer.from(out.download);
         console.log(model,kind,play.readUInt32LE(24),"Hz, 4 kHz amplitude",out.level.toFixed(4));
         assert(out.level>0.5);
-        assert.equal(play.readUInt32LE(24),24000);
-        assert.equal(play.length-44,(original.length-44)*3);
-        for(let i=44,j=44;i<original.length;i++,j+=3)
-            assert(play[j]===original[i] && play[j+1]===original[i] && play[j+2]===original[i]);
-        assert.deepEqual(Buffer.from(out.download),original);
+        assert.equal(play.readUInt32LE(24),48000);
+        assert.equal(play.length-44,(original.length-44)*6);
+        assert(play.subarray(44).every((v,i)=>v===(original[44+Math.floor(i/6)]?230:26)));
         assert(Math.abs(out.duration-(original.length-44)/8000)<0.001);
     }
     await el("vendor").selectOption("casio");

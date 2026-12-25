@@ -151,7 +151,7 @@ async function run(file,info) {
         assert.match(report,/7200\.00/);
         assert.match(report,/ROM/);
         assert.equal(await el("progress").evaluate(p=>p.value),info.total);
-        const download=await require("./test-save.cjs").save(page,"saveResult");
+        const download=await require("./test-save.cjs").save(page,"saveResult",undefined,undefined,"bin");
         const actual=fs.readFileSync(await download.path());
         assert(actual.equals(expected),"BIN mismatch");
         await sleep(1000);

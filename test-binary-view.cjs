@@ -49,7 +49,10 @@ module.exports=async function testBinaryView(page){
     assert(await el("recovered").isVisible(),await el("report").innerText());
     assert.equal(await page.locator("#range,#offset").count(),0);
     await verify("preview","copyResult");
-    const bin=await save(page,"saveResult");
+    const dump=await save(page,"saveResult","全領域.BIN","全領域.dmp");
+    const hex=await save(page,"saveResult","全領域.DMP","全領域.hex","hex");
+    for(const file of [dump,hex])assert.equal(fs.readFileSync(await file.path(),"utf8"),full+"\n");
+    const bin=await save(page,"saveResult",undefined,undefined,"bin");
     assert(fs.readFileSync(await bin.path()).equals(bytes));
     await el("makeWav").check();
     await upload(bytes.subarray(0,17));

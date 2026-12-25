@@ -9,7 +9,7 @@
 
 「WAV 作成」で SHARP、PC-1245、BIN を選び、ファイルと開始番地（16進）を指定する。復元結果の「作成画面に渡す」でも本文・番地・テープ名を引き継ぐ。テープ名は半角英数字7文字まで、空欄可。本文は1～65,536バイト、最終番地は FFFF まで。実機の書き込み可能範囲は別途確認すること。
 
-出力は8,000 Hz、8 bit、モノラル。SHARPの OldPayloadEncoder.encodeBinary に合わせて種別62、名前、メタデータ（00 00 00 60、開始番地、本文長−1）、検査値付き本文を出力する。録音末尾の余分な 0F は付加しない。tools/sharp-old-encode.cjs は s3-old-bin-1 に適用する変換スクリプトで、名前・本文・検査値・変調・WAV出力に既存のKotlin/JS処理を使用する。
+エンジン内部の出力は8,000 Hz、8 bit、モノラル。共通Webでの[再生・保存](local.md#再生と入力)は48 kHz。SHARPの OldPayloadEncoder.encodeBinary に合わせて種別62、名前、メタデータ（00 00 00 60、開始番地、本文長−1）、検査値付き本文を出力する。録音末尾の余分な 0F は付加しない。tools/sharp-old-encode.cjs は s3-old-bin-1 に適用する変換スクリプトで、名前・本文・検査値・変調・WAV出力に既存のKotlin/JS処理を使用する。
 
 下記2本からの復元結果を無名、C200で再変換。pcwav-encode.pl 0.5.2 の oldbin とWAV全体が一致し、pcwav-decode.pl と共通Workerの双方で元の番地・本文に復元できた。PC-1245本体へのロードは未確認。
 

@@ -83,10 +83,7 @@ function pbDetail(line) {
     const reason=line.slice(prefix?.[0].length || 0);
     if(pbSyntax.has(reason)) return at+tr(pbSyntax.get(reason),reason);
     if(pbInput.has(reason)) return at+tr(reason,pbInput.get(reason));
-    let m=reason.match(/^容量を (\d+) ステップ超過/);
-    if(m) return at+tr(reason+" メモリ設定またはプログラムの長さを確認してください。",
-        "Memory exceeded by "+m[1]+" steps. Check the memory setting or shorten the program.");
-    m=reason.match(/^行番号 (\d+) が重複/);
+    let m=reason.match(/^行番号 (\d+) が重複/);
     if(m) return at+tr(reason,"Duplicate BASIC line "+m[1]+".");
     m=reason.match(/^バンク (P\d) が重複/);
     if(m) return at+tr(reason,"Duplicate bank "+m[1]+".");
@@ -120,7 +117,7 @@ const diagnosticMessages = {
     UNSUPPORTED_FORMAT:["形式または機種を確認してください","Check the format and model."],
     BASIC_COMPILE_ERROR:["BASIC の行番号・構文を確認してください","Check BASIC line numbers and syntax."],
     SYNCHRONIZATION_LOST:["同期信号を確認してください","Check the synchronization signal."],
-    VALIDATION_ERROR:["ソース、容量、テープ名を確認してください","Check the source, memory usage and tape name."],
+    VALIDATION_ERROR:["ソースとテープ名を確認してください","Check the source and tape name."],
     INVALID_INPUT:["入力データを確認してください","Check the input data."],
     INVALID_LENGTH:["データ長が正しくありません","Invalid data length."],
     FORMAT_MISMATCH:["選択した形式と一致しません","The selected format does not match."],

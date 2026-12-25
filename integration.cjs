@@ -5,7 +5,7 @@ module.exports = async function integration(page) {
     const select = (id,value) => el(id).selectOption(value);
     async function download(id) {
         const rename=id==="saveResult" && await el("saveResult").evaluate(e=>e.textContent.includes("BAS"));
-        const d=await require("./test-save.cjs").save(page,id,...(rename?["復元","復元.bas"]:[]));
+        const d=await require("./test-save.cjs").save(page,id,...(rename?["復元","復元.bas"]:id==="saveResult"?[undefined,undefined,"bin"]:[]));
         return fs.readFileSync(await d.path());
     }
     async function roundtrip() {

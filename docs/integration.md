@@ -2,14 +2,20 @@
 
 [入口](README.md) · [製品仕様](product.md) · [共通契約](contract.md) · [CASIO](casio.md) · [SHARP](sharp.md)
 
+## 共通Webの変更と実機確認（No.25〜28）
+
+SHARPは共通Workerで48 kHz・8 bit・モノラル・振幅80%の矩形波に変換し、ブラウザ再生とダウンロードで同じWAVを使う。利用者がPCのブラウザとFinderの両方からSHARP・CASIOの実機ロード成功を確認。端末別の試験範囲と再現手順は[ローカル試験](local.md)を参照。
+
+S1 BINはテープ名7文字に対応。復元したOLD・S1 BINはDMP（初期値）、HEX（DMPと同じダンプ）、BINで保存可能。CASIOはメモリ設定を廃止し、1本のゲージに544と1,568の目盛りを表示。容量を超えてもWAV作成を続行する。
+
 ## 全体進捗
 
 2026-12-24 JST、共通Web・CASIO・SHARPの3スレッドを照合。工程3のローカル統合が進み、工程4の実機判定に一部着手。公開判定は保留。以後、各担当の報告をこの台帳に集約する。
 
 | 担当 | 完了・確認済み | 残作業 |
 |---|---|---|
-| CASIO | pokecom-go-pb の実装 1b4c380 と資料 320b27f は main に push 済み。共通Chromeで PB-100／110 の SAVE／SAVE A 往復、実録音2本の表示と保存がC1基準に一致。合成120分はエンジン単体で確認 | ロック復帰、実機 LOAD／LOAD A |
-| SHARP | pokecom-go-plus の 確定版 s3-bin-1 を共通側に導入。[BASIC 14機種](sharp-basic-compat.md)の合成往復、[OLD／S1／S2逐次復元](sharp-basic-stream.md)、S1 BIN 10機種、[PC-1245 OLD BIN 双方向変換](sharp-old-bin.md)対応。PC-1360K の雑音入り合成120分は[共通版](sharp-boundaries.md)と[iPhone前景の測定版](mobile-direct8.md)で確認 | [確定版](sharp-frozen.md)で実録音12本合格。高レートのロック復帰 |
+| CASIO | pokecom-go-pb の main に push 済みの 185e2e3 を導入。共通Chromeで PB-100／110 の SAVE／SAVE A 往復、実録音2本の表示と保存がC1基準に一致。合成120分はエンジン単体で確認 | ロック復帰、実機 LOAD／LOAD A |
+| SHARP | pokecom-go-plus の main に push 済みの s3-bin-2 を共通側に導入。[BASIC 14機種](sharp-basic-compat.md)の合成往復、[OLD／S1／S2逐次復元](sharp-basic-stream.md)、S1 BIN 10機種、[PC-1245 OLD BIN 双方向変換](sharp-old-bin.md)対応。PC-1360K の雑音入り合成120分は[共通版](sharp-boundaries.md)と[iPhone前景の測定版](mobile-direct8.md)で確認 | [s3-bin-2](sharp-frozen.md)で実録音12本合格。高レートのロック復帰 |
 | 共通Web | [Chromeローカル試験](local.md)で旧版からの更新、旧保存データ保持・自動復元なし、オフライン変換、メーカー切替、中止・再実行、ファイル保存、[マシン語ファイルの読み込み](local.md#マシン語ファイルの読み込み)、[日英UI](local.md#表示言語と画面)、[日英のエラー診断・録音レベル](local.md#エラー診断)、[WAVの自動判別・機種候補](local.md#wavの自動判別)を確認 | API 0.1案の確定、[両実機でのPWA更新と配信停止試験](mobile-pwa.md)はブラウザ内で合格。ホーム画面からの単独起動は未確認 |
 
 両manifestと収録ファイルのハッシュを再照合。機能試験は各報告時点の結果。iPhoneの[ロック復帰試験](mobile-report.md)は旧版 s3-probe-1 の8 kHz合成BINに限定。CASIOや現行高レート版には適用しない。
@@ -38,8 +44,8 @@ SHARPのBIN・ROM録音は通常最長60分程度を想定する。120分は最�
 
 | 担当 | 基準 | 状態 | 採用SHA・成果物 | 次の判断 |
 |---|---|---|---|---|
-| CASIO | df3e2d6 | C1〜C3 確定ZIPでローカル結合済み | [0.1.0-c3](local.md#casio-c3) 1b4c380d3aab38557a6088150fbf246679f987b0 dirty=false | スマホ・実機LOAD／LOAD A |
-| SHARP | 2d293ee | 120分合成 BIN [PC](sharp120.md)・[iPhone 前景・ロック復帰](mobile-report.md)・[高レート再検証](mobile-fast.md)・[信号処理高速化](mobile-signal.md)・[雑音入り](mobile-noise.md)・[同期後の高速化](mobile-locked.md)・[通常版の直接復調と回帰試験](sharp-direct-local.md)・[BASIC 14機種の互換性](sharp-basic-compat.md)・[直接復調の分割境界と診断](sharp-boundaries.md) ・[S1 BIN実録音4本](sharp-real-tail.md) | [s3-bin-1](sharp-frozen.md) 6431ca7d87f47e9dc92feb1f98d3e9bd5d46d61b dirty=false | 実機読み出しとの照合 |
+| CASIO | df3e2d6 | C3更新版でステップ数表示と容量超過時のWAV作成に対応 | [0.1.1-c3](local.md#casio-c3) 185e2e363602fcc3bfe37bd8a45d411f5684285e dirty=false | スマホ・実機LOAD／LOAD A |
+| SHARP | 2d293ee | 120分合成 BIN [PC](sharp120.md)・[iPhone 前景・ロック復帰](mobile-report.md)・[高レート再検証](mobile-fast.md)・[信号処理高速化](mobile-signal.md)・[雑音入り](mobile-noise.md)・[同期後の高速化](mobile-locked.md)・[通常版の直接復調と回帰試験](sharp-direct-local.md)・[BASIC 14機種の互換性](sharp-basic-compat.md)・[直接復調の分割境界と診断](sharp-boundaries.md) ・[S1 BIN実録音4本](sharp-real-tail.md) | [s3-bin-2](sharp-frozen.md) 829120b4e676f8bfd078563f758900566747cbdd dirty=false | 実機読み出しとの照合 |
 | 共通Web | a68c59d | Chrome ローカル試験済み | [記録と再現手順](local.md) | 実端末・契約確定 |
 
 ### 報告テンプレート

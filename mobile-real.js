@@ -67,6 +67,10 @@
                 $("saveName").value="復元 "+c.index;
                 check(document.documentElement.scrollWidth<=innerWidth+1,"dialogWidth");
             }
+            if(c.kind==="bin" && $("saveFormat")){
+                check($("saveFormat").value==="dmp","defaultFormat");
+                change("saveFormat","bin");
+            }
             if($("saveDialog")?.open)$("confirmSave").click();
         }finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click}
         check(filename?.endsWith(c.kind==="bin"?".bin":".bas"),"extension");

@@ -86,13 +86,18 @@
 <div id="paper"><pre id="numbers" aria-hidden="true"></pre><textarea aria-label="BASICソースコード" data-label="BASIC source code" id="source" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off" data-placeholder="Type BASIC here or drop a .bas file" placeholder="ここにBASICを入力、または .bas ファイルをドロップ"></textarea></div>
 <div class="foot"><span id="count">—</span></div>
 <div class="basExport"><button id="export"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-en="Download BAS">BAS を保存</span></button></div>
-<div id="check" role="status"><strong id="status">チェック中…</strong><span id="steps"></span><meter min="0" max="544" value="0" aria-label="使用ステップ" data-label="Steps used" id="meter"></meter><div id="error"></div><button id="copyError" hidden><span data-en="Copy diagnostics">診断をコピー</span></button></div>
+<div id="check" role="status"><strong id="status">チェック中…</strong><span id="steps"></span>
+<div id="stepGauges" hidden>
+<meter id="stepMeter" min="0" max="1568" value="0" aria-label="使用ステップ（標準544、拡張1,568）" data-label="Steps used (standard 544, expanded 1,568)"></meter>
+<div class="stepScale" aria-hidden="true"><span>544</span><span>1,568</span></div>
+<span id="stepNotice" hidden data-en="Check device capacity">要確認 · 実機の容量</span>
+</div>
+<div id="error"></div><button id="copyError" hidden><span data-en="Copy diagnostics">診断をコピー</span></button></div>
 <button id="toPlayer" class="jump" hidden><span data-en="Play or download ↓">再生・ダウンロードへ ↓</span></button>
 </section>
 <section class="card output">
 <div class="row"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11M8 4h4v4H8zM14 10h4v4h-4zM6 16h4v4H6z"/></svg><span data-en="WAV settings">WAV 設定</span></h2><span id="formatBadge"></span></div>
 <div class="settings">
-<label class="memory"><span data-en="Memory">メモリ</span><select id="memory"><option value="544" data-en="Standard · 544 steps">標準 · 544 ステップ</option><option value="1568" data-en="Expanded · 1568 steps">拡張 · 1568 ステップ</option></select></label>
 <fieldset><legend><span data-en="Save mode">保存形式</span></legend><div class="mode"><label><input type="radio" name="mode" id="single" checked><span>SAVE</span></label><label><input type="radio" name="mode" id="all"><span>SAVE A</span></label></div></fieldset>
 <label><span data-en="Bank">対象バンク</span><select id="bank"><option value="0">P0</option></select></label>
 <label class="wide"><span data-en="Tape name">テープ名</span><small>半角英数字・最大8文字</small><input id="name" type="text" value="SAMPLE" maxlength="8" autocapitalize="characters" spellcheck="false"></label>
@@ -125,6 +130,14 @@
 <h2 id="saveTitle" data-en="Save file">ファイルを保存</h2>
 <label for="saveName" data-en="File name">ファイル名</label>
 <div class="fileStem"><input id="saveName" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="saveExtension saveError"><span id="saveExtension"></span></div>
+<div id="binaryFormat" hidden>
+<label for="saveFormat" data-en="File format">保存形式</label>
+<select id="saveFormat">
+<option value="dmp" data-en="DMP (hex dump)">DMP（ダンプ形式）</option>
+<option value="hex" data-en="HEX (hex dump)">HEX（ダンプ形式）</option>
+<option value="bin" data-en="BIN (raw binary)">BIN（バイナリー）</option>
+</select>
+</div>
 <p id="saveError" role="alert"></p>
 <div class="saveActions">
 <button type="button" class="outline" id="cancelSave" data-en="Cancel">キャンセル</button>
@@ -135,12 +148,14 @@
 <dialog id="guide" aria-labelledby="guideTitle"><div class="row dialogTop"><h2 id="guideTitle"><span data-en="Help">使い方</span></h2><form method="dialog"><button aria-label="閉じる" data-label="Close">×</button></form></div><p><span data-en="Choose Create WAV or Decode WAV first. Each mode keeps its own settings. To recover a program, choose Decode WAV, select a recording and save the result as a file.">最初にWAV作成かWAV解析を選びます。設定はそれぞれ独立しています。WAV 解析では録音を選び、復元結果をファイルに保存します。</span></p>
 <p><span data-en="Select the recording’s brand. The previous result stays visible until you decode again. Detection checks up to three seconds of audio after the sync tone. The tape may match several models. Choose the original model to review the result. Turn off detection to use only the selected settings.">録音元のメーカーを選んでください。設定やファイルを変更しても、次に解析するまで前回の結果は残ります。同期音の後、最大3秒分の録音で形式を判別します。複数の機種に対応する録音は、録音元の機種を選んで復元内容を確認してください。自動判別を外すと指定した条件だけで解析します。</span></p>
 <p><span data-en="You can change the file name before saving. The extension is added automatically. Renaming the file does not change the tape name.">保存時にファイル名を変更できます。拡張子は自動で付きます。ファイル名を変えてもテープ名は変わりません。</span></p>
+<p><span data-en="For SHARP machine code, DMP (default) and HEX both save the displayed address and byte dump. BIN saves only the raw bytes.">SHARPのマシン語は、DMP（初期値）とHEXのどちらも画面と同じアドレス付きダンプ形式で保存します。BINはデータ本体のみを保存します。</span></p>
 <h3><span data-en="Reading diagnostics">診断の見方</span></h3>
 <p><span data-en="Source rows count from the top of the editor. BASIC numbers refer to program lines. Recording positions are measured from the start of the WAV.">ソースの行数はエディターの先頭から数えます。BASIC の番号はプログラムの行番号です。録音の位置は WAV の先頭からの経過時間で表示します。</span></p>
 <p><span data-en="If decoding fails, the app may reread the recording to check channel peaks. A low peak or repeated full-scale samples can suggest a recording issue. These readings alone cannot identify the cause.">復元に失敗した場合は、録音を再度読み込んで左右のピークを調べることがあります。ピークが低い場合や上限・下限が続く場合は録音レベルを確認してください。測定値だけでは原因を特定できません。</span></p>
-<h3>SHARP</h3><p><span data-en="Use unprotected BASIC. For stereo recordings, choose a channel or mix both. PC-1245 supports OLD BIN in both directions. For raw BIN, enter the start address in hexadecimal. DMP uses four-digit addresses, for example C200: 01 02 FF. HEX accepts either a dump or Intel HEX. IHX requires Intel HEX. Gaps are filled with 00.">パスワードなしの BASIC に対応します。ステレオ録音は左右平均または片側を選べます。PC-1245 の OLD BIN は作成・復元に対応します。BIN は開始番地を16進で入力します。DMP は「C200: 01 02 FF」のように番地を4桁で指定します。HEX はダンプ形式と Intel HEX を自動判別し、IHX は Intel HEX として読み込みます。番地の空きは 00 で埋めます。</span></p>
+<h3>SHARP</h3><p><span data-en="Playback and download use the same 48 kHz, 8-bit mono square wave WAV at 80% amplitude.">再生と保存には同じWAVを使用します（48 kHz・8 bit・モノラル・矩形波・振幅80%）。</span></p><p><span data-en="Use unprotected BASIC. For stereo recordings, choose a channel or mix both. PC-1245 supports OLD BIN in both directions. For raw BIN, enter the start address in hexadecimal. DMP uses four-digit addresses, for example C200: 01 02 FF. HEX accepts either a dump or Intel HEX. IHX requires Intel HEX. Gaps are filled with 00.">パスワードなしの BASIC に対応します。ステレオ録音は左右平均または片側を選べます。PC-1245 の OLD BIN は作成・復元に対応します。BIN は開始番地を16進で入力します。DMP は「C200: 01 02 FF」のように番地を4桁で指定します。HEX はダンプ形式と Intel HEX を自動判別し、IHX は Intel HEX として読み込みます。番地の空きは 00 で埋めます。</span></p>
 <h3>CASIO</h3><ol><li><span data-en="Paste BASIC or open a UTF-8 or Shift_JIS file up to 64 KiB.">BASIC を貼り付けるか、UTF-8 または Shift_JIS のファイルを開きます。上限は64 KiBです。</span></li>
-<li><span data-en="Choose the model and memory size. SAVE writes one bank. SAVE A writes all banks from [P0] to [P9]. Source without a bank heading goes into P0.">機種とメモリを選びます。SAVE は選択した1バンク、SAVE A は [P0]〜[P9] の全バンクを保存します。見出しのないソースは P0 に入ります。</span></li>
+<li><span data-en="Choose the model. SAVE writes one bank. SAVE A writes all banks from [P0] to [P9]. Source without a bank heading goes into P0.">機種を選びます。SAVE は選択した1バンク、SAVE A は [P0]〜[P9] の全バンクを保存します。見出しのないソースは P0 に入ります。</span></li>
+<li><span data-en="The gauge shows steps used against the standard (544) and expanded (1,568) capacities. You can create a WAV even above 1,568 steps. Check the device capacity before loading.">標準（544ステップ）と拡張（1,568ステップ）のゲージで使用量を確認できます。1,568ステップを超えてもWAVを作成できます。ロード前に実機の容量を確認してください。</span></li>
 <li><span data-en="The WAV is created automatically after validation. Run LOAD or LOAD A on your device before playback. LOAD A overwrites all banks.">チェックが通ると自動変換されます。実機で LOAD または LOAD A を実行してから再生してください。LOAD A は全バンクを置き換えます。</span></li></ol><p><span data-en="Remove your earphones and check the volume before playback. The step count excludes extra variable storage.">音量に注意し、イヤホンを耳から外して再生してください。ステップ数には変数の拡張領域を含みません。</span></p>
 <h3><span data-en="Offline use">オフラインで使う</span></h3><p><span data-en="Once you see “Ready offline”, add the app to your home screen from Safari’s Share menu on iPhone or Chrome’s menu on Android. Open it from the icon while online and check for the same message.">「オフライン利用可」と表示されたら、iPhoneはSafariの共有メニュー、AndroidはChromeのメニューからホーム画面に追加できます。追加後はアイコンからオンラインで一度起動し、同じ表示を確認してください。</span></p><p><span data-en="Edits are not saved automatically. Download your BASIC source as a .bas file before closing or reloading the page.">編集内容は自動保存されません。ページを閉じる前や再読み込みする前に、BASICソースを .bas ファイルとして保存してください。</span></p><form method="dialog"><button class="outline"><span data-en="Close">閉じる</span></button></form></dialog>
 </html>

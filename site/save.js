@@ -4,14 +4,23 @@
 {
     const dialog=$("saveDialog"), field=$("saveName"), error=$("saveError");
     const forbidden=/[\x00-\x1f\x7f<>:"/\\|?*]/;
+    const format=$("saveFormat");
     let pending;
+
+    format.onchange=()=>{
+        $("saveExtension").textContent="."+format.value;
+        clearError();
+    };
 
     function clearError(){
         error.textContent="";
         field.removeAttribute("aria-invalid");
     }
     function openSave(name,extension,content){
-        pending={extension,content};
+        const binary=content.kind==="bin";
+        pending={extension,content,binary};
+        $("binaryFormat").hidden=!binary;
+        format.value="dmp";
         clearError();
         const safe=Array.from(name||"",c=>forbidden.test(c)?"_":c).join("").trim().replace(/[. ]+$/,"");
         field.value=safe||"PROGRAM";
@@ -26,9 +35,12 @@
     $("saveForm").onsubmit=event=>{
         event.preventDefault();
         if(!pending)return;
-        const {extension,content}=pending;
+        const {binary,content}=pending;
+        const extension=binary?"."+format.value:pending.extension;
         let stem=field.value.trim();
-        while(stem.toLowerCase().endsWith(extension))stem=stem.slice(0,-extension.length).trimEnd();
+        const suffixes=binary?[".dmp",".hex",".bin"]:[extension];
+        while(suffixes.some(suffix=>stem.toLowerCase().endsWith(suffix)))
+            stem=stem.slice(0,-extension.length).trimEnd();
         function invalid(message){
             error.textContent=message;
             field.setAttribute("aria-invalid","true");
@@ -42,8 +54,13 @@
         const link=document.createElement("a");
         link.download=stem+extension;
         // WAV URLs belong to the player. Only revoke URLs created here.
-        const temporary=content instanceof Blob;
-        link.href=temporary?URL.createObjectURL(content):content;
+        let file=content;
+        if(binary){
+            file=format.value==="bin" ? new Blob([content.bytes],{type:"application/octet-stream"})
+                : new Blob([formatDump(content.bytes,content.meta.startAddress)+"\n"],{type:"text/plain;charset=utf-8"});
+        }
+        const temporary=file instanceof Blob;
+        link.href=temporary?URL.createObjectURL(file):file;
         document.body.append(link);
         link.click();
         link.remove();
@@ -60,7 +77,7 @@
     $("export").onclick=()=>openSave($("name").value,".bas",
         new Blob([$("source").value],{type:"text/plain;charset=utf-8"}));
     $("saveResult").onclick=()=>{
-        const bin=result.kind==="bin";
-        openSave(result.meta.name,bin?".bin":".bas",new Blob([bin?result.bytes:result.text]));
+        if(result.kind==="bin")openSave(result.meta.name,".dmp",result);
+        else openSave(result.meta.name,".bas",new Blob([result.text]));
     };
 }

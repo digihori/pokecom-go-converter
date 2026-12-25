@@ -41,7 +41,9 @@ for(const {name,path,model,kind,format,size,sha,start,rate} of recordings.sharpR
         await self.onmessage({data:{jobId:++jobId,op:"encode",api:"0.1",vendor:"sharp",
             model:"pc-1245",kind:"bin",name:"",startAddress:start,bytes}});
         assert.equal(last.event,"result",JSON.stringify(last.diagnostics));
-        assert.equal(createHash("sha256").update(new Uint8Array(last.bytes)).digest("hex"),
+        assert.equal(new DataView(last.bytes).getUint32(24,true),48000);
+        const original=core.encodeBin(model,"",start,new Int8Array(bytes));
+        assert.equal(createHash("sha256").update(original).digest("hex"),
             "437dd638e4a50edef03bae8ef2ff91588b10576ac12131c38ce3f0253dc0191b");
         const generated=new Blob([last.bytes]);
         await self.onmessage({data:{jobId:++jobId,op:"decode",api:"0.1",vendor:"sharp",

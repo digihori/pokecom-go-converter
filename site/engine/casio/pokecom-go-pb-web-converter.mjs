@@ -80,6 +80,7 @@
   var min = kotlin_kotlin.$_$.e2;
   var to = kotlin_kotlin.$_$.b6;
   var mapOf = kotlin_kotlin.$_$.a2;
+  var noWhenBranchMatchedException = kotlin_kotlin.$_$.z5;
   var _SourceId___init__impl__px94yd = kotlin_org_digihori_pb_pb_core.$_$.a;
   var Long = kotlin_kotlin.$_$.t5;
   var _SourceRevision___init__impl__fpb8b9 = kotlin_org_digihori_pb_pb_core.$_$.b;
@@ -804,7 +805,22 @@
     var this_2 = sorted(banks.m1());
     result_0.banks = copyToArray(this_2);
     result_0.bank = bank;
-    var limit = expanded ? 1568 : 544;
+    var tmp_1;
+    switch (expanded) {
+      case true:
+        tmp_1 = 1568;
+        break;
+      case false:
+        tmp_1 = 544;
+        break;
+      case null:
+        tmp_1 = null;
+        break;
+      default:
+        noWhenBranchMatchedException();
+        break;
+    }
+    var limit = tmp_1;
     var steps = 0;
     var lines = 0;
     // Inline function 'kotlin.collections.mutableListOf' call
@@ -822,15 +838,15 @@
       var _iterator__ex2g4s_1 = take(parsed.sc_1, 5).j();
       while (_iterator__ex2g4s_1.k()) {
         var diagnostic = _iterator__ex2g4s_1.l();
-        var tmp1_safe_receiver = diagnostic.tf_1;
-        var tmp_1;
-        if (tmp1_safe_receiver == null) {
-          tmp_1 = null;
+        var tmp2_safe_receiver = diagnostic.tf_1;
+        var tmp_2;
+        if (tmp2_safe_receiver == null) {
+          tmp_2 = null;
         } else {
           // Inline function 'kotlin.let' call
-          tmp_1 = substringAfterLast(take_0(text, tmp1_safe_receiver.md_1), _Char___init__impl__6a9atx(10)) + substringBefore(drop(text, tmp1_safe_receiver.md_1), _Char___init__impl__6a9atx(10));
+          tmp_2 = substringAfterLast(take_0(text, tmp2_safe_receiver.md_1), _Char___init__impl__6a9atx(10)) + substringBefore(drop(text, tmp2_safe_receiver.md_1), _Char___init__impl__6a9atx(10));
         }
-        var line = tmp_1;
+        var line = tmp_2;
         // Inline function 'kotlin.text.orEmpty' call
         var tmp0_elvis_lhs_0 = line == null ? null : substringBefore(line, _Char___init__impl__6a9atx(32));
         var number = tmp0_elvis_lhs_0 == null ? '' : tmp0_elvis_lhs_0;
@@ -850,7 +866,7 @@
     }
     result_0.steps = steps;
     result_0.lines = lines;
-    if (steps > limit) {
+    if (!(limit == null) && steps > limit) {
       errors.i('\u5BB9\u91CF\u3092 ' + (steps - limit | 0) + ' \u30B9\u30C6\u30C3\u30D7\u8D85\u904E\u3057\u3066\u3044\u307E\u3059\u3002');
     }
     if (!Regex_init_$Create$('[A-Z0-9]{1,8}').o8(name)) {

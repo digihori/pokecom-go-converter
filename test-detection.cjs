@@ -39,7 +39,7 @@ module.exports=async function testDetection(page){
     assert.equal((await models()).length,4);
     await detect(require("./old-bin-fixture.cjs")(8,{tail:"0f"}),"SHARP OLD BIN");
     assert.deepEqual(await models(),["pc-1245"]);
-    assert.match(await el("saveResult").innerText(),/BIN/);
+    assert.match(await el("saveResult").innerText(),/保存|Save/);
     assert.match(await el("preview").innerText(),/FFF8.*00 01 02 03/);
     assert.equal(await el("editResult").count(),0);
     const hex=await el("preview").innerText();
@@ -56,7 +56,7 @@ module.exports=async function testDetection(page){
     await el("makeWav").check();
     assert(url && url===await el("download").getAttribute("href"));
     await el("readWav").check();
-    const saved=await require("./test-save.cjs").save(page,"saveResult","復元 1245.bin","復元 1245.bin");
+    const saved=await require("./test-save.cjs").save(page,"saveResult","復元 1245.bin","復元 1245.bin","bin");
     assert.deepEqual(require("node:fs").readFileSync(await saved.path()),Buffer.from([0,1,2,3,4,5,6,7]));
     await select("decodeVendor","sharp");
     await select("decodeModel","pc-1245");
@@ -69,7 +69,7 @@ module.exports=async function testDetection(page){
     await detect(core.encodeBin("pc-1401","ROM",0x8000,new Int8Array([1,2,3])),"SHARP S1 BIN");
     assert.equal((await models()).length,10);
     assert.equal(await el("editResult").count(),0);
-    assert.match(await el("saveResult").innerText(),/BIN/);
+    assert.match(await el("saveResult").innerText(),/保存|Save/);
     assert.match(await el("preview").innerText(),/8000.*01 02 03/);
     await select("candidateModel","pc-1401");
     await el("autoDetect").uncheck();

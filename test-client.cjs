@@ -54,14 +54,13 @@ for(const lang of ["ja","en"]){
         assert.equal(/[ぁ-龯]/.test(output),lang==="ja",output);
         assert(!/Check the input and selected model|入力と対象機種を確認/.test(output));
     }
-    assert.match(render("VALIDATION_ERROR",{detail:"容量を 16 ステップ超過しています。"}),lang==="ja"?/16 ステップ/:/16 steps/);
     assert.match(render("INVALID_INPUT",{detail:"2行目: バンク P3 が重複しています。"}),lang==="ja"?/2行目.*P3/:/line 2.*P3/);
     const levels=ctx.levelReport([{peak:1/128,rails:0},{peak:1,rails:4}]).join("\n");
     assert.match(levels,lang==="ja"?/ピークが低め/:/Low peak/);
     assert.match(levels,lang==="ja"?/音割れの可能性/:/possible clipping/);
     assert.match(render("TRANSFER_DECODE",{cause:"CHECKSUM_ERROR"}),lang==="ja"?/検査値/:/Checksum mismatch/);
 }
-console.log("Bilingual code, legacy message, capacity, duplicate bank and peak diagnostics OK");
+console.log("Bilingual code, legacy message, duplicate bank and peak diagnostics OK");
 
 vm.runInContext(fs.readFileSync("build/local/detection.js","utf8"),ctx);
 const settings={vendor:"casio",model:"PB-100",channel:"auto"};
