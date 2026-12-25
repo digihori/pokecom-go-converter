@@ -30,7 +30,7 @@ Chrome の一時プロファイルと同一 localhost オリジンで合格。ZI
 
 ## 移行と切り戻し
 
-- 事前に利用者へ、旧版の下書きを先に BAS 保存し、必要な一覧項目も個別に保存するよう案内する。共通版は旧データを保持するが一覧・下書き復元機能を提供しない。共通版での編集も更新前にファイルへ保存する。
+- 更新前に編集中の内容をファイルに保存する。
 - 公開指示後は既存プロジェクトの同一 URL に検証済み build/local の中身だけを反映する。リポジトリ全体、local-data、backups は含めない。オンラインで旧タブの更新を適用し、版、両社の変換、保存、オフライン再起動を確認する。
 - 起動不能、変換や保存の重大な異常、旧データ消失の疑い、オフライン更新不良があれば展開を停止し、版・症状・端末を記録する。サイトデータや IndexedDB を消去しない。
 - 復旧指示後に Workers & Pages の当該プロジェクトで Deployments を開き、控えた旧 Production のメニューから Rollback to this deployment を選ぶ。利用できない場合は照合済み restore.zip の内容を同じプロジェクトに戻す。[Cloudflare の復旧手順](https://developers.cloudflare.com/pages/configuration/rollbacks/)

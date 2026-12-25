@@ -4,15 +4,7 @@
 
 Choose **Create WAV** to send a program to a pocket computer, or **Decode WAV** to recover one from a recording. Each mode keeps its own settings. The browser processes your source and audio locally.
 
-## Before updating from the original CASIO version
-
-Before selecting **下書きを保存して更新** (save draft and update), follow these steps. Programs saved only with **端末に保存** will not be accessible from the new interface.
-
-1. Export any work in the editor using the old **.bas 保存** button.
-2. Open **保存一覧** (saved programs) and export each program you want to keep as a separate BAS file.
-3. Check the files before updating. Use **Open file** to import them in the new version.
-
-The new version does not offer the old saved list or automatically restore drafts. **There is no autosave.** Save your files before closing, reloading or updating the page.
+**There is no autosave.** Save your files before closing, reloading or updating the page.
 
 ## Models and formats
 
