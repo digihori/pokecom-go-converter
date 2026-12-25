@@ -3,7 +3,7 @@ const crypto = require('node:crypto');
 const hash = data => crypto.createHash('sha256').update(data).digest('hex');
 const pins = {
   casio:'cca48c3fb134bfdc0b997e6136841d1845c8281c2c03bd2d504b1231a1d2bed6',
-  sharp:'97c2d764f6e5dd96e64966b7de775b43559bb635265ec4333a28bb3493311173'
+  sharp:'74672f321947bc0a171d32e87601d6b85bf2a7a9b95ee16e697d2d93512b0ac1'
 };
 const versions = {};
 for (const [vendor,pin] of Object.entries(pins)) {

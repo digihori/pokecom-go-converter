@@ -9,6 +9,33 @@ for(const [model,key] of [["pc-1245","old-basic"],["pc-1261","modern-basic"],["p
     assert.equal((await probe(wav,0,"sharp")).key,key);
     assert.equal((await probe(wav,0,"casio")).code,"VENDOR_MISMATCH");
 }
+// OLD BASIC type 02 with an extra crossing in several of its 4 kHz and
+// 2 kHz bit cells. The header framing and total duration are unchanged.
+const halfCycles=[8,8,17,9,8,16,16,16,16,8,8,8,8,8,17,16];
+const header=Buffer.from(core.encodeBasic("pc-1245","","10 END").slice(0,44));
+const leaderFrames=6000,bitFrames=96;
+const pcm=Buffer.alloc(leaderFrames+bitFrames*halfCycles.length+1);
+let level=0;
+for(let i=0;i<leaderFrames;i++){
+    if(i%6===0)level=255-level;
+    pcm[i]=level;
+}
+level=255-level;
+pcm[leaderFrames]=level;
+for(const [bit,count] of halfCycles.entries()){
+    const offset=leaderFrames+bit*bitFrames;
+    for(let i=0;i<count;i++){
+        pcm.fill(level,offset+Math.floor(i*bitFrames/count),offset+Math.floor((i+1)*bitFrames/count));
+        level=255-level;
+    }
+    pcm[offset+bitFrames]=level;
+}
+header.writeUInt32LE(pcm.length+36,4);
+header.writeUInt32LE(48000,24);
+header.writeUInt32LE(48000,28);
+header.writeUInt32LE(pcm.length,40);
+assert.deepEqual(await probe(new Blob([header,pcm]),0,"sharp"),{vendor:"sharp",key:"old-basic"});
+
 for(const format of ["SAVE","SAVE A"]){
     const job={jobId:1,api:"0.1",vendor:"casio",op:"encode",model:"PB-100",text:"10 END",name:"A",format};
     const r=await execute(job,new AbortController().signal,()=>{});

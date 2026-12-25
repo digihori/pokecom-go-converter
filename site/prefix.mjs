@@ -59,10 +59,13 @@ function track(rate){
         const elapsed=(frame-bitStart)/period;
         pulses++;
         if(elapsed<15.2)return;
-        if(elapsed>18 || (pulses!==8 && pulses!==16)){
+        // A SHARP frequency transition can add one crossing at the bit boundary.
+        const low=pulses===8 || (vendor==="sharp" && pulses===9);
+        const high=pulses===16 || (vendor==="sharp" && pulses===17);
+        if(elapsed>18 || (!low && !high)){
             unit=bits=0;
         }else{
-            if(pulses===16)bits|=1<<unit;
+            if(high)bits|=1<<unit;
             if(++unit===(vendor==="casio"?12:16)){
                 const key=vendor==="casio"?casioType(bits):sharpType(bits);
                 unit=bits=0;

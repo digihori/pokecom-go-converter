@@ -24,50 +24,60 @@ function binStream(model,rate,channels,bits,frames,channel) {
     return new globalThis["sharp-s1"].BinStream(...args);
 }
 
-async function decodeBin(job, pcm, signal, progress) {
+async function decodeBinTrack(job,pcm,signal,progress,channel) {
     const {sampleRate,channels,bits,totalFrames,blockAlign}=pcm.fmt;
+    const decoder = binStream(job.model,sampleRate,channels,bits,totalFrames,channel);
+    try {
+        // The accelerated 16-bit path stages at most 65536 frames internally.
+        // Batch four consecutive reads, still at most 1 MiB of stereo input.
+        const limit=decoder.accelerated ? 262144 : 65536;
+        const ranges=slices(totalFrames,blockAlign,limit);
+        let part=ranges.next(), pending;
+        while (!part.done) {
+            const [first,n]=part.value;
+            const bytes=await (pending ?? pcm.read(first,n));
+            signal.throwIfAborted();
+            part=ranges.next();
+            // Only one extra owned slice. Observe rejection even when feed
+            // fails or cancellation prevents consuming the next promise.
+            if (decoder.direct && !part.done) {
+                pending=pcm.read(...part.value);
+                pending.catch(()=>{});
+            }
+            decoder.feed(bytes,first);
+            // feed is synchronous and read returns an owned slice. Release its storage
+            // without waiting for GC on browsers supporting ArrayBuffer transfer.
+            bytes.buffer.transfer?.(0);
+            progress({processedFrames:first+n,totalFrames,channel});
+            signal.throwIfAborted();
+            if (decoder.errorFrame!=null) break;
+        }
+        const bin=decoder.finish();
+        return {kind:"bin",bytes:bin.bytes.buffer,meta:{name:bin.name,startAddress:bin.startAddress,
+            endAddress:bin.endAddress,size:bin.bytes.length,channel,pcm:pcm.fmt}};
+    } catch(e) {
+        if (signal.aborted || e.diagnostic) throw e;
+        // Preserve the transfer diagnosis and its position for this channel.
+        const cause=e.message?.match(/^TRANSFER_DECODE (CHECKSUM_MISMATCH|MISSING_TERMINATOR|TRUNCATED_INPUT|TRAILING_DATA|INVALID_HEADER)\b/)?.[1];
+        throw {message:cause ?? e.message,frameOffset:decoder.errorFrame,sampleRate,channel,transferError:Boolean(cause)};
+    } finally {decoder.cancel()}
+}
+
+async function decodeBin(job,pcm,signal,progress) {
+    const {channels,totalFrames}=pcm.fmt;
     if (totalFrames>0x7fffffff) fail("LIMIT_EXCEEDED");
-    const tracks = job.channel === "auto" || job.channel == null ? (channels===2?[0,1]:[0]) : [job.channel];
+    const tracks=job.channel==="auto" || job.channel==null ? (channels===2?[0,1]:[0]) : [job.channel];
     let firstError;
     for (const channel of tracks) {
         if (!Number.isInteger(channel) || channel<0 || channel>=channels) fail("INVALID_INPUT");
-        const decoder = binStream(job.model,sampleRate,channels,bits,totalFrames,channel);
+        const decode=(input,report)=>decodeBinTrack(job,input,signal,report,channel);
         try {
-            // The accelerated 16-bit path stages at most 65536 frames internally.
-            // Batch four consecutive reads, still at most 1 MiB of stereo input.
-            const limit=decoder.accelerated ? 262144 : 65536;
-            const ranges=slices(totalFrames,blockAlign,limit);
-            let part=ranges.next(), pending;
-            while (!part.done) {
-                const [first,n]=part.value;
-                const bytes=await (pending ?? pcm.read(first,n));
-                signal.throwIfAborted();
-                part=ranges.next();
-                // Only one extra owned slice. Observe rejection even when feed
-                // fails or cancellation prevents consuming the next promise.
-                if (decoder.direct && !part.done) {
-                    pending=pcm.read(...part.value);
-                    pending.catch(()=>{});
-                }
-                decoder.feed(bytes,first);
-                // feed is synchronous and read returns an owned slice. Release its storage
-                // without waiting for GC on browsers supporting ArrayBuffer transfer.
-                bytes.buffer.transfer?.(0);
-                progress({processedFrames:first+n,totalFrames,channel});
-                signal.throwIfAborted();
-                if (decoder.errorFrame!=null) break;
-            }
-            const bin=decoder.finish();
-            return {kind:"bin",bytes:bin.bytes.buffer,meta:{name:bin.name,startAddress:bin.startAddress,
-                endAddress:bin.endAddress,size:bin.bytes.length,channel,pcm:pcm.fmt}};
-        } catch (e) {
+            return await (job.model==="pc-1245" ? decodeOld(decode,pcm,signal,progress) : decode(pcm,progress));
+        } catch(e) {
             if (signal.aborted || e.diagnostic) throw e;
-            // Kotlin emits "TRANSFER_DECODE <code> ...". Preserve the cause
-            // and its input position, including when the first track is silent.
-            const cause=e.message?.match(/^TRANSFER_DECODE (CHECKSUM_MISMATCH|MISSING_TERMINATOR|TRUNCATED_INPUT|TRAILING_DATA|INVALID_HEADER)\b/)?.[1];
-            if (!firstError || (cause && firstError.message==="SYNCHRONIZATION_LOST"))
-                firstError={message:cause ?? e.message,frameOffset:decoder.errorFrame,sampleRate,channel};
-        } finally {decoder.cancel()}
+            if (!firstError || (e.transferError && firstError.message==="SYNCHRONIZATION_LOST"))
+                firstError=e;
+        }
     }
     throw firstError;
 }
@@ -121,6 +131,25 @@ async function decodeBasic(job,pcm,signal,progress) {
     } finally { decoder.cancel(); }
 }
 
+async function decodeOld(decode,pcm,signal,progress) {
+    try {
+        return await decode(pcm,progress);
+    } catch(error) {
+        const end=error.frameOffset;
+        if (error.message==="SIGNAL_DECODE SYNCHRONIZATION_LOST" &&
+            Number.isInteger(end) && end>0 && end<pcm.fmt.totalFrames) {
+            // At EOF a fade can look like the start of another byte. Replay
+            // up to that byte and run the same payload validation.
+            try {
+                return await decode({...pcm,fmt:{...pcm.fmt,totalFrames:end}},()=>{});
+            } catch {
+                signal.throwIfAborted();
+            }
+        }
+        throw error;
+    }
+}
+
 // A clean 48 kHz Web export ends on a six-frame boundary. An editor
 // prepending silence can shift the decoder's sampling phase. Only trim
 // confirmed leading silence, never add samples to a potentially cut tail.
@@ -169,7 +198,13 @@ async function execute(job,signal,progress) {
     const report=offset ? p=>progress({...p,processedFrames:p.processedFrames+offset,totalFrames:pcm.fmt.totalFrames}) : progress;
     let result;
     try {
-        result=await (kind==="bin"?decodeBin:decodeBasic)(job,input,signal,report);
+        if (kind==="bin") {
+            result=await decodeBin(job,input,signal,report);
+        } else if (format==="OLD") {
+            result=await decodeOld((pcm,progress)=>decodeBasic(job,pcm,signal,progress),input,signal,report);
+        } else {
+            result=await decodeBasic(job,input,signal,report);
+        }
     } catch(error) {
         if(offset && Number.isInteger(error.frameOffset))error.frameOffset+=offset;
         throw error;

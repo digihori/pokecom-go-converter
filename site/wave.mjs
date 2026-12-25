@@ -13,9 +13,10 @@ export async function wave(file, signal) {
     };
     const riff = await view(0, 12);
     if (riff.getUint32(0) !== 0x52494646 || riff.getUint32(8) !== 0x57415645) fail("UNSUPPORTED_FORMAT");
-    const end = 8 + riff.getUint32(4,true);
-    if (end > file.size) fail("TRUNCATED_INPUT");
-    if (end !== file.size) fail("INVALID_LENGTH");
+    const declaredEnd = 8 + riff.getUint32(4,true);
+    const end = file.size;
+    if (declaredEnd > end && declaredEnd !== end+4) fail("TRUNCATED_INPUT");
+    if (declaredEnd < end) fail("INVALID_LENGTH");
     let fmt, data, length, chunks = 0;
     for (let at = 12; at < end;) {
         if (++chunks > 4096) fail("LIMIT_EXCEEDED");
@@ -48,6 +49,9 @@ export async function wave(file, signal) {
         if (size % 2 && (at !== end || data !== at-size)) at++;
         if (at > end) fail("TRUNCATED_INPUT");
     }
+    // Some WAV writers count the four-byte WAVE tag twice. Only accept this
+    // discrepancy when the complete PCM data chunk ends at the physical EOF.
+    if (declaredEnd !== end && (fmt?.encoding!=="pcm" || data+length!==end)) fail("TRUNCATED_INPUT");
     if (!fmt || data === undefined) fail("UNSUPPORTED_FORMAT");
     if (![1,2].includes(fmt.channels) || !fmt.sampleRate || fmt.blockAlign !== fmt.channels * fmt.bits / 8 || !length || length % fmt.blockAlign) fail("INVALID_LENGTH");
     fmt.totalFrames = length / fmt.blockAlign;

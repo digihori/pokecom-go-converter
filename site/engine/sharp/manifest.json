@@ -4,6 +4,7 @@
   "version": "s3-bin-2",
   "sourceCommit": "829120b4e676f8bfd078563f758900566747cbdd",
   "dirty": false,
+  "localPatch": "Accept zeroed OLD BIN reserved bytes and OLD BASIC transfers ending at F0 without a final checksum",
   "entry": "sharp.js",
   "files": [
     {
@@ -12,7 +13,7 @@
     },
     {
       "path": "sharp-s1.js",
-      "sha256": "f896c020ce47add7cd936b11414c934a3976d002d5b31987022ecf9e84d72024"
+      "sha256": "27a975fc62d9876f1854ceb5aa294c7dfc8c1658719c274d6f041697fd6b78f0"
     },
     {
       "path": "sharp.js",

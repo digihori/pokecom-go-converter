@@ -23,6 +23,14 @@ for(const n of [7,8,81]){
     assert.equal(r.meta.endAddress,65535);
     assert.deepEqual(new Uint8Array(r.bytes),Uint8Array.from({length:n},(_,i)=>i));
 }
+const zeroReserved=await run(new Blob([fixture("8-zero-reserved")]));
+assert.equal(zeroReserved.event,"result",JSON.stringify(zeroReserved.diagnostics));
+assert.equal(zeroReserved.meta.startAddress,65528);
+assert.deepEqual(new Uint8Array(zeroReserved.bytes),Uint8Array.from({length:8},(_,i)=>i));
+for(const flip of [18,27]){
+    const corrupt=await run(new Blob([fixture("8-zero-reserved",{flip})]));
+    assert.equal(corrupt.diagnostics[0]?.code,"CHECKSUM_ERROR");
+}
 // Include the first checksum reset and the final partial block.
 const pcm=new Int8Array(fixture(81,{tail:"0f"}).subarray(44));
 for(const steps of [[1],[17,1,304,1111,9],[pcm.length]]){

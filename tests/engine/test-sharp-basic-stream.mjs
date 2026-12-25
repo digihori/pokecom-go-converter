@@ -106,6 +106,47 @@ for(const model of models){
     }
 }
 
+// A signal fragment after a complete OLD transfer can look like a new byte.
+const oldModel="pc-1251";
+const oldWav=engine.encodeBasic(oldModel,"TEST",text);
+const expected=engine.decodeBasic(oldModel,oldWav);
+const recording=fixture(oldWav,48000,0,1,8);
+const tailStart=recording.bytes.length-4096;
+const withTail=recording.bytes.slice(0,tailStart+24);
+withTail.fill(228,tailStart,tailStart+12);
+withTail.fill(28,tailStart+12);
+const header=new DataView(withTail.buffer);
+header.setUint32(4,withTail.length-8,true);
+header.setUint32(40,withTail.length-44,true);
+const pcm=new Int8Array(withTail.buffer,44);
+const strictDecoder=new engine.BasicStream(oldModel,48000,1,8,pcm.length,null);
+strictDecoder.feed(pcm,0);
+assert.throws(()=>strictDecoder.finish(),/SIGNAL_DECODE SYNCHRONIZATION_LOST/);
+strictDecoder.cancel();
+const recovered=await worker(oldModel,new File([withTail],"old-tail.wav"),"auto");
+assert.equal(recovered.event,"result",JSON.stringify(recovered.diagnostics));
+assert.equal(recovered.text,expected.text);
+assert.equal(recovered.meta.size,expected.size);
+assert.equal(recovered.meta.pcm.totalFrames,pcm.length);
+
+// This program puts F0 in the eighth slot of its final OLD BASIC block.
+const blockText='10 PRINT "AAAAA"\n20 END';
+const complete=engine.encodeBasic(oldModel,"TEST",blockText);
+const framesPerByte=304; // 8 kHz OLD waveform
+const withoutChecksum=new Uint8Array(complete.slice(0,-framesPerByte));
+const endHeader=new DataView(withoutChecksum.buffer);
+endHeader.setUint32(4,withoutChecksum.length-8,true);
+endHeader.setUint32(40,withoutChecksum.length-44,true);
+const terminal=await worker(oldModel,new Blob([withoutChecksum]),"auto");
+assert.equal(terminal.event,"result",JSON.stringify(terminal.diagnostics));
+assert.equal(terminal.text,engine.decodeBasic(oldModel,complete).text);
+const badChecksum=new Uint8Array(complete);
+// Replace the checksum waveform with the preceding F0 waveform.
+badChecksum.copyWithin(badChecksum.length-framesPerByte,-2*framesPerByte,-framesPerByte);
+const corrupt=await worker(oldModel,new Blob([badChecksum]),"auto");
+assert.equal(corrupt.event,"error");
+assert.equal(corrupt.diagnostics[0].params.cause,"CHECKSUM_ERROR");
+
 // Optional long recording: use a virtual silent prefix to avoid allocating
 // an entire hour of PCM in the fixture generator. Read via the Worker as usual.
 if(process.env.LONG_BASIC==="1") for(const model of models){

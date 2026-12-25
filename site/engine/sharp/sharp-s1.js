@@ -5696,7 +5696,9 @@
     if (compare(endAddress, new Long(65535, 0)) > 0) {
       return failure_4($this, CodecDiagnosticCode_INVALID_HEADER_getInstance(), 'OLD binary metadata exceeds the 16-bit address space', new CodecDataRange(CodecDataKind_RAW_BYTES_getInstance(), 14, 4));
     }
-    if (!contentEquals(reserved, $this.hm_1)) {
+    // Some OLD BIN writers leave all four reserved bytes zero.
+    if (!contentEquals(reserved, $this.hm_1) && !(reserved[0] === 0 && reserved[1] === 0 &&
+        reserved[2] === 0 && reserved[3] === 0)) {
       // Inline function 'kotlin.collections.plusAssign' call
       var element = new CodecDiagnostic(CodecDiagnosticSeverity_WARNING_getInstance(), CodecStage_TRANSFER_DECODE_getInstance(), CodecDiagnosticCode_INVALID_HEADER_getInstance(), 'OLD binary reserved metadata differs from 00 00 00 60', new CodecDataRange(CodecDataKind_RAW_BYTES_getInstance(), 10, 4));
       diagnostics.i(element);
@@ -5761,6 +5763,8 @@
       var completedChunk = chunkLength === 8;
       if (completedChunk) {
         if (rawOffset >= raw.length) {
+          // Some OLD BASIC tapes end at F0 even when it fills the last block.
+          if (terminated) break $l$loop_2;
           return bodyFailure($this, CodecDiagnosticCode_TRUNCATED_INPUT_getInstance(), 'OLD body is missing a checksum byte', rawOffset, raw.length);
         }
         var actual = OldTransferChecksum_instance.mm(unsigned_0($this, raw[rawOffset]));
