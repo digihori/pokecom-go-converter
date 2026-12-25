@@ -23,3 +23,11 @@ CASIO・SHARPのポケットコンピュータ用プログラムを、カセッ�
 | SHARP | OLD・S1・S2の14機種 | OLD BIN・S1 BINの11機種 |
 
 対応は変換機能の範囲です。実機で確認した機種・形式、録音条件、ファイルの互換性は[利用ガイド](docs/guide-ja.md)にまとめています。
+
+## ライセンス
+
+Pokecom GO Converter は [MIT License](LICENSE) で公開しています。コード、ドキュメント、イラストを含む本プロジェクトのオリジナル成果物が対象です。
+
+Copyright (c) 2026 Y Horiuchi
+
+同梱のサードパーティ製ソフトウェアには、それぞれのライセンスが適用されます。[第三者ライセンス表記](THIRD_PARTY_NOTICES.md)をご覧ください。
