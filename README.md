@@ -4,7 +4,7 @@ CASIO・SHARPのポケットコンピュータ用プログラムを、カセッ�
 
 **[使い方と対応機種](docs/guide-ja.md) · [English user guide](docs/guide-en.md)**
 
-このリポジトリの共通版は公開準備中です。[従来のCASIO版](https://pokecom-go-converter.pages.dev/)とは機能が異なります。
+[Web Converter を開く](https://pokecom-go-converter.pages.dev/) · [v1.0.0 リリースノート](https://github.com/digihori/pokecom-go-converter/releases/tag/v1.0.0)
 
 > **旧版をお使いの方へ**　新版では「保存一覧」と下書きの自動復元を廃止します。更新前に、編集中の原稿と保存一覧の必要なプログラムを1件ずつ「.bas 保存」で書き出してください。
 > 旧版の「下書きを保存して更新」を押す前に、ファイルが開けることを確認してください。このボタンだけでは新版から下書きを読み出せません。
