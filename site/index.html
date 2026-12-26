@@ -163,6 +163,7 @@
 <li><span data-en="Check the tape name and settings. The WAV is created automatically after validation. Use Download BAS to keep the source.">テープ名と設定を確認します。チェックが通るとWAVが作成されます。BASICの原文は「BAS を保存」で残せます。</span></li>
 <li><span data-en="Put the device in load mode, then play from the beginning. Download WAV saves the same audio.">実機を読み込み待ちにしてから、先頭から再生します。「WAV をダウンロード」でも同じ音声を保存できます。</span></li>
 </ol>
+<p><span data-en="Loading with a specified tape name has been tested on hardware.">テープ名を指定したロードも実機で確認済みです。</span></p>
 <p><span data-en="Remove earphones before playback. If loading fails, adjust the volume in small steps and restart from the beginning each time.">イヤホンを耳から外して音量を確認してください。読み取れないときは音量を少しずつ変え、毎回先頭から試してください。</span></p>
 </details>
 <details id="guide-decode">
@@ -181,8 +182,9 @@
 <p><span data-en="SAVE writes the selected bank. The original bank number cannot be recovered. Use LOAD on the device.">SAVEは選択した1バンクを保存します。復元時に元のバンク番号は判別できません。実機ではLOADを使います。</span></p>
 <p><span data-en="SAVE A preserves P0–P9, including empty banks. Put each heading, such as [P0], on its own line. Unlabelled source goes into P0.">SAVE Aは空バンクを含むP0〜P9を保存します。見出しは各行に [P0] のように書きます。見出しがなければP0です。</span></p>
 <strong><span data-en="LOAD A overwrites every bank. Back up the programs on your device first.">LOAD Aは全バンクを上書きします。先に実機のプログラムを退避してください。</span></strong>
+<p><span data-en="LOAD and LOAD A both worked on hardware.">LOADとLOAD Aは実機で成功しています。</span></p>
 <p><span data-en="The gauge marks 544 standard and 1,568 expanded steps. It excludes extra variable storage. You can create a WAV above either limit.">ゲージは標準544、拡張1,568ステップの目安です。変数の拡張領域は含みません。超過してもWAVは作成できます。</span></p>
-<p><span data-en="Output is a 22.05 kHz, 8-bit mono sine wave. Low playback volume on Android can prevent loading.">出力は22.05 kHz・8 bit・モノラルの正弦波です。Androidで音量が低いと読み取れない場合があります。</span></p>
+<p><span data-en="Output is a full-scale, 22.05 kHz, 8-bit mono sine wave. The settings were chosen for their loading performance in hardware tests.">出力は22.05 kHz・8 bit・モノラルの正弦波（フルスケール）です。実機で試した中から、読み取りとの相性が良かった設定を採用しています。</span></p>
 </details>
 <details id="guide-sharp">
 <summary><span data-en="SHARP — models and hardware tests">SHARP — 対応機種と実機確認</span></summary>
@@ -191,7 +193,7 @@
 <p><b>S1 BASIC</b><br>PC-1260, PC-1261, PC-1350, PC-1401, PC-1402, PC-1450, PC-1460</p>
 <p><b>S2 BASIC</b><br>PC-1360, PC-1360K, PC-1470U</p>
 <p><span data-en="The S1 and S2 BASIC models listed above use S1 BIN.">上記のS1・S2 BASIC対応機種はS1 BINを使用します。</span></p>
-<p><span data-en="BASIC loading was tested on PC-1245, PC-1401 and PC-1360K. S1 BIN also loaded successfully. Hardware tests do not cover every model.">実機でのBASICロードはPC-1245、PC-1401、PC-1360Kで確認済みです。S1 BINにもロード実績があります。全機種での動作は未確認です。</span></p>
+<p><span data-en="BASIC loaded successfully on the PC-1245, PC-1401 and PC-1360K. OLD BIN and S1 BIN also loaded successfully on hardware. These results apply to the models and conditions tested.">PC-1245、PC-1401、PC-1360KでBASICのロードに成功しています。OLD BINとS1 BINも実機でロードできました。確認結果は試した機種と条件でのものです。</span></p>
 </details>
 <details id="guide-bin">
 <summary><span data-en="Machine code — BIN, DMP and HEX">マシン語 — BIN・DMP・HEX</span></summary>

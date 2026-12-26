@@ -1,6 +1,6 @@
 # PC-1245 OLD BIN のWAV作成と逐次復元
 
-現行版は [s3-bin-1 確定記録](sharp-frozen.md) を参照。以下は確定前の作業記録。
+現行の対応機種は[利用ガイド](guide-ja.md#対応機種)を参照。以下はPC-1245対応時の作業記録。
 
 
 共通Webのローカル版 s3-old-bin-2（dirty）。WAV作成・解析・復元・BIN保存に対応。自動判別では対応機種として PC-1245 だけを表示し、録音元の機種は断定しない。手動時は「WAV 解析」で SHARP、PC-1245、BIN を指定する。
@@ -11,7 +11,7 @@
 
 エンジン内部の出力は8,000 Hz、8 bit、モノラル。共通Webでの[再生・保存](local.md#再生と入力)は48 kHz。SHARPの OldPayloadEncoder.encodeBinary に合わせて種別62、名前、メタデータ（00 00 00 60、開始番地、本文長−1）、検査値付き本文を出力する。録音末尾の余分な 0F は付加しない。tools/legacy/sharp-old-encode.cjs は s3-old-bin-1 に適用する変換スクリプトで、名前・本文・検査値・変調・WAV出力に既存のKotlin/JS処理を使用する。
 
-下記2本からの復元結果を無名、C200で再変換。pcwav-encode.pl 0.5.2 の oldbin とWAV全体が一致し、pcwav-decode.pl と共通Workerの双方で元の番地・本文に復元できた。PC-1245本体へのロードは未確認。
+下記2本からの復元結果を無名、C200で再変換。pcwav-encode.pl 0.5.2 の oldbin とWAV全体が一致し、pcwav-decode.pl と共通Workerの双方で元の番地・本文に復元できた。この試験はWAVの照合と復元を対象とした。その後のOLD BINの実機ロード成功は[統合記録](integration.md#ポケコン実機へのロード結果ユーザー確認)を参照。
 
 - WAVサイズ 372,412 バイト
 - WAV SHA-256 437dd638e4a50edef03bae8ef2ff91588b10576ac12131c38ce3f0253dc0191b

@@ -17,8 +17,9 @@ S1 BINはテープ名7文字に対応。復元したOLD・S1 BINはDMP（初期�
 ### ポケコン実機へのロード結果（ユーザー確認）
 
 - PCブラウザとMacのFinderから両メーカーで成功。Android Chromeからも両メーカーで成功。iPhoneはアナログ出力環境がないため、実機ロードのみ省略する。
-- SHARP PC-1401の同じ低音量条件で、矩形波の8 kHz・8 bitと22.05 kHz・8 bit、正弦波の48 kHz・16 bitは失敗。矩形波の44.1 kHz・8 bitと48 kHz・16 bit、48 kHz・8 bitは成功。採用した48 kHz・8 bit・振幅80%の矩形波でOLD、S1、S2 BASICに成功し、3試料は製品出力とバイト一致。S1 BINも実機ロード成功の報告あり。S1 BINの機種、7文字指定の有無は未記録。
-- CASIOはAndroidで音量を下げると失敗する場合がある。SOCCERの44.1 kHz試料で明確な改善がなく、22.05 kHz・8 bit・正弦波を維持。利用時は再生音量に注意する。
+- SHARP PC-1401の同じ低音量条件で、矩形波の8 kHz・8 bitと22.05 kHz・8 bit、正弦波の48 kHz・16 bitは失敗。矩形波の44.1 kHz・8 bitと48 kHz・16 bit、48 kHz・8 bitは成功。採用した48 kHz・8 bit・振幅80%の矩形波でOLD、S1、S2 BASICに成功し、3試料は製品出力とバイト一致。SHARPのOLD BIN・S1 BINも実機ロードに成功。
+- CASIOのLOAD Aと、テープ名を指定したロードにも成功。
+- CASIOはSOCCERの44.1 kHz試料で明確な改善がなく、22.05 kHz・8 bit・正弦波を維持。
 
 ## 全体進捗
 
@@ -28,8 +29,8 @@ S1 BINはテープ名7文字に対応。復元したOLD・S1 BINはDMP（初期�
 
 | 担当 | 完了・確認済み | 残作業 |
 |---|---|---|
-| CASIO | pokecom-go-pb の main に push 済みの 185e2e3 を導入。共通Chromeで PB-100／110 の SAVE／SAVE A 往復、実録音2本の表示と保存がC1基準に一致。合成120分はエンジン単体で確認 | ロック復帰、LOAD A の個別確認 |
-| SHARP | pokecom-go-plus の main に push 済みの s3-bin-2 を共通側に導入。[BASIC 14機種](sharp-basic-compat.md)の合成往復、[OLD／S1／S2逐次復元](sharp-basic-stream.md)、S1 BIN 10機種、[PC-1245 OLD BIN 双方向変換](sharp-old-bin.md)対応。PC-1360K の雑音入り合成120分は[共通版](sharp-boundaries.md)と[iPhone前景の測定版](mobile-direct8.md)で確認 | [s3-bin-2](sharp-frozen.md)で実録音12本合格。OLD BIN実機、7文字指定、高レートのロック復帰 |
+| CASIO | pokecom-go-pb の main に push 済みの 185e2e3 を導入。共通Chromeで PB-100／110 の SAVE／SAVE A 往復、実録音2本の表示と保存がC1基準に一致。合成120分はエンジン単体で確認。実機LOAD Aはユーザー確認済み | ロック復帰 |
+| SHARP | pokecom-go-plus の main に push 済みの s3-bin-2 を共通側に導入。[BASIC 14機種](sharp-basic-compat.md)の合成往復、[OLD／S1／S2逐次復元](sharp-basic-stream.md)、S1 BIN 10機種、[PC-1245 OLD BIN 双方向変換](sharp-old-bin.md)対応。PC-1360K の雑音入り合成120分は[共通版](sharp-boundaries.md)と[iPhone前景の測定版](mobile-direct8.md)で確認。[s3-bin-2](sharp-frozen.md)で実録音12本合格。OLD BINの実機ロードはユーザー確認済み | 高レートのロック復帰 |
 | 共通Web | [Chromeローカル試験](local.md)で旧版からの更新、旧保存データ保持・自動復元なし、オフライン変換、メーカー切替、中止・再実行、ファイル保存、[マシン語ファイルの読み込み](local.md#マシン語ファイルの読み込み)、[日英UI](local.md#表示言語と画面)、[日英のエラー診断・録音レベル](local.md#エラー診断)、[WAVの自動判別・機種候補](local.md#wavの自動判別)を確認 | API 0.1案の確定、[両実機でのPWA更新と配信停止試験](mobile-pwa.md)はブラウザ内で合格。ホーム画面からの単独起動は未確認 |
 
 両manifestと収録ファイルのハッシュを再照合。機能試験は各報告時点の結果。iPhoneの[ロック復帰試験](mobile-report.md)は旧版 s3-probe-1 の8 kHz合成BINに限定。CASIOや現行高レート版には適用しない。
@@ -44,9 +45,8 @@ SHARPのBIN・ROM録音は通常最長60分程度を想定する。120分は最�
 
 ### 次の作業
 
-1. OLD BIN、LOAD A、7文字テープ名指定の追加確認。未確認の機種・条件は公開案内で区別する。
-2. SHARP実録音の独立原本との照合、通常想定の60分BINとロック復帰の確認範囲を整理する。ホーム画面起動は今回対象外。
-3. 公開版のバックアップ、移行・復旧手順、API仕様、公開資産点検と最終回帰を行う。公開・デプロイは別途指示待ち。
+1. SHARP実録音の独立原本との照合、通常想定の60分BINとロック復帰の確認範囲を整理する。ホーム画面起動は今回対象外。
+2. 公開版のバックアップ、移行・復旧手順、API仕様、公開資産点検と最終回帰を行う。公開・デプロイは別途指示待ち。
 
 ## 作業順と担当
 
@@ -62,7 +62,7 @@ SHARPのBIN・ROM録音は通常最長60分程度を想定する。120分は最�
 
 | 担当 | 基準 | 状態 | 採用SHA・成果物 | 次の判断 |
 |---|---|---|---|---|
-| CASIO | df3e2d6 | C3更新版でステップ数表示と容量超過時のWAV作成に対応 | [0.1.1-c3](local.md#casio-c3) 185e2e363602fcc3bfe37bd8a45d411f5684285e dirty=false | スマホ・実機LOAD／LOAD A |
+| CASIO | df3e2d6 | C3更新版でステップ数表示と容量超過時のWAV作成に対応 | [0.1.1-c3](local.md#casio-c3) 185e2e363602fcc3bfe37bd8a45d411f5684285e dirty=false | スマホのロック復帰 |
 | SHARP | 2d293ee | 120分合成 BIN [PC](sharp120.md)・[iPhone 前景・ロック復帰](mobile-report.md)・[高レート再検証](mobile-fast.md)・[信号処理高速化](mobile-signal.md)・[雑音入り](mobile-noise.md)・[同期後の高速化](mobile-locked.md)・[通常版の直接復調と回帰試験](sharp-direct-local.md)・[BASIC 14機種の互換性](sharp-basic-compat.md)・[直接復調の分割境界と診断](sharp-boundaries.md) ・[S1 BIN実録音4本](sharp-real-tail.md) | [s3-bin-2](sharp-frozen.md) 829120b4e676f8bfd078563f758900566747cbdd dirty=false | 実機読み出しとの照合 |
 | 共通Web | a68c59d | Chrome ローカル試験済み | [記録と再現手順](local.md) | 実端末・契約確定 |
 
@@ -86,5 +86,6 @@ SHARPのBIN・ROM録音は通常最長60分程度を想定する。120分は最�
 - [x] 旧版で下書きと保存データを作成し、同じオリジンで更新。旧版のIndexedDBが更新後も変更されず、自動復元されないことを確認。Service Workerの資産一覧に両エンジンと翻訳を含め、全取得成功後に版を切替。変換中の強制更新を避ける。
 - [x] [iPhoneとAndroidのブラウザで配信サーバーを停止し、新規画面で両メーカーの変換とDMP入力を確認](mobile-pwa.md)。
 - [ ] 初回オンライン準備後にネットワークを切り、再起動して両メーカーを初めて選ぶ場合も変換可能か試す。PC、iOS、Androidで結果を区別して記録する。
-- [ ] [分割試験](streaming.md) とSHARP BINの通常想定（最長60分程度）での検証結果、PB実機のLOAD／LOAD A、SHARPのBASIC／BINの実機結果を記録。未検証の機種は対応済み表示にしない。
+- [x] CASIOのLOAD A、SHARPのOLD BIN、テープ名を指定したロードの実機成功を[記録](#ポケコン実機へのロード結果ユーザー確認)。
+- [ ] [分割試験](streaming.md) とSHARP BINの通常想定（最長60分程度）での検証結果を記録する。未検証の機種は対応済み表示にしない。
 - [x] [公開版の保全・移行・復旧](recovery.md)をローカルで検証。Pages の復旧先 ID を記録済み。別媒体への複製が必要。

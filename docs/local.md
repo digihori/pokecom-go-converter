@@ -162,4 +162,4 @@ node tests/browser/test-offline.cjs
 
 旧 PB 静的サイトのコピーを LEGACY_SITE に指定し、上記 Chrome 試験を実施。CASIO の録音だけ別の場所を使う場合は `CASIO_RECORDINGS=録音のディレクトリ LEGACY_SITE=旧サイトのディレクトリ node tests/browser/test-offline.cjs`。音源は配布物に含めない。オフラインで SHARP から CASIO に戻り、casio-bas-save.wav と casio-bas-savea.wav を PB-100 / PB-110 で復元。4件とも開始直後に中止して再実行し、表示本文の SHA-256 は C1 と一致し、保存 BAS も表示原文と一致。340行は補正せず、再作成時の構文診断と復元成功を分離する。
 
-解析は File を渡し、チャンネル・パス別の進捗を表示。作成用の時間制限は適用しない。CASIO の合成120分測定はエンジン単体の参考記録。BASIC録音は長くても10分程度を想定し、長時間試験は不要。画面ロック・復帰、PB 実機 LOAD / LOAD A は未確認。PUT / GET、複数テープ抽出、部分復旧、RF64、複数 data は対象外。
+解析は File を渡し、チャンネル・パス別の進捗を表示。作成用の時間制限は適用しない。CASIO の合成120分測定はエンジン単体の参考記録。BASIC録音は長くても10分程度を想定し、長時間試験は不要。この引き継ぎ時点では、画面ロック・復帰とPB実機ロードは未確認だった。その後の実機確認は[統合記録](integration.md#ポケコン実機へのロード結果ユーザー確認)を参照。PUT / GET、複数テープ抽出、部分復旧、RF64、複数 data は対象外。

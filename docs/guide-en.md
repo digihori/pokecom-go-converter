@@ -17,7 +17,7 @@ Choose **Create WAV** to send a program to a pocket computer, or **Decode WAV** 
 
 The converter reads and writes the formats listed above. SHARP BASIC programs must be unprotected. CASIO PUT and GET are unsupported.
 
-Hardware loading has succeeded for CASIO BASIC, SHARP BASIC on PC-1245, PC-1401 and PC-1360K, and SHARP S1 BIN. Tests do not cover every model. CASIO LOAD A, SHARP OLD BIN and loading by a seven-character tape name have not been verified separately.
+Hardware tests successfully loaded CASIO BASIC using LOAD and LOAD A, SHARP BASIC on the PC-1245, PC-1401 and PC-1360K, and SHARP OLD BIN and S1 BIN. Loading with a specified tape name also succeeded. These results apply to the models and conditions tested.
 
 ## Create a WAV and load it on a device
 
@@ -27,12 +27,14 @@ Hardware loading has succeeded for CASIO BASIC, SHARP BASIC on PC-1245, PC-1401 
 4. The WAV is created automatically after validation. Use **Download BAS** for the source or **Download WAV** for the audio. **Last successful conversion** links to the previous WAV if the current input fails.
 5. Connect the audio output to the cassette interface. Put the pocket computer in load mode, then play from the beginning. Playback and download use the same WAV.
 
-**Remove earphones before playback.** If loading fails, change the volume in small steps and start from the beginning each time. Low volume can prevent CASIO loading from Android. The best level depends on your playback device and connection.
+**Remove earphones before playback.** If loading fails, change the volume in small steps and start from the beginning each time. The best level depends on your playback device and connection.
 
 | Output | Sample rate | PCM | Waveform |
 |---|---:|---|---|
-| CASIO | 22,050 Hz | 8-bit mono | Sine |
+| CASIO | 22,050 Hz | 8-bit mono | Full-scale sine wave |
 | SHARP | 48,000 Hz | 8-bit mono | Square, 80% amplitude |
+
+The CASIO output settings were chosen for their loading performance in hardware tests.
 
 ### CASIO banks and steps
 
