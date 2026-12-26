@@ -4,7 +4,7 @@
 
 CASIO・SHARPのポケットコンピュータ用プログラムを、カセット録音と同じ形式のWAVに変換します。手元の録音からBASICやマシン語を取り出すこともできます。変換はブラウザ内で完結し、プログラムや音声を外部に送信しません。
 
-**[使い方と対応機種](docs/guide-ja.md) · [English user guide](docs/guide-en.md)**
+[使い方と対応機種](docs/guide-ja.md) · [English user guide](docs/guide-en.md)
 
 [Web Converter を開く](https://pokecom-go-converter.pages.dev/) · [v1.0.0 リリースノート](https://github.com/digihori/pokecom-go-converter/releases/tag/v1.0.0)
 
