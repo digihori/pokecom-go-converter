@@ -1,7 +1,7 @@
 import "./engine/sharp/kotlin-kotlin-stdlib.js";
 import "./engine/sharp/sharp-s1.js";
 import "./engine/sharp/sharp.js";
-import {sharpCapabilities,sharpWav} from "./sharp-output.mjs";
+import {oldBinModel,sharpCapabilities,sharpWav} from "./sharp-output.mjs";
 import {wave, slices} from "./wave.mjs";
 
 const engine = globalThis.SharpConverter;
@@ -14,7 +14,7 @@ let active;
 // Fall back on compilation failure only, never on a signal error.
 function binStream(model,rate,channels,bits,frames,channel) {
     const args=[model,rate,channels,bits,frames,channel];
-    if (model==="pc-1245" || (rate!==44100 && rate!==48000)) return new engine.BinStream(...args);
+    if (model===oldBinModel || (rate!==44100 && rate!==48000)) return new engine.BinStream(...args);
     if (bits===16 && typeof WebAssembly!=="undefined" && typeof atob==="function") {
         try { return new engine.BinStream(...args); }
         catch (error) {
@@ -24,9 +24,9 @@ function binStream(model,rate,channels,bits,frames,channel) {
     return new globalThis["sharp-s1"].BinStream(...args);
 }
 
-async function decodeBinTrack(job,pcm,signal,progress,channel) {
+async function decodeBinTrack(model,pcm,signal,progress,channel) {
     const {sampleRate,channels,bits,totalFrames,blockAlign}=pcm.fmt;
-    const decoder = binStream(job.model,sampleRate,channels,bits,totalFrames,channel);
+    const decoder = binStream(model,sampleRate,channels,bits,totalFrames,channel);
     try {
         // The accelerated 16-bit path stages at most 65536 frames internally.
         // Batch four consecutive reads, still at most 1 MiB of stereo input.
@@ -63,16 +63,17 @@ async function decodeBinTrack(job,pcm,signal,progress,channel) {
     } finally {decoder.cancel()}
 }
 
-async function decodeBin(job,pcm,signal,progress) {
+async function decodeBin(job,format,pcm,signal,progress) {
     const {channels,totalFrames}=pcm.fmt;
     if (totalFrames>0x7fffffff) fail("LIMIT_EXCEEDED");
+    const model=format==="OLD"?oldBinModel:job.model;
     const tracks=job.channel==="auto" || job.channel==null ? (channels===2?[0,1]:[0]) : [job.channel];
     let firstError;
     for (const channel of tracks) {
         if (!Number.isInteger(channel) || channel<0 || channel>=channels) fail("INVALID_INPUT");
-        const decode=(input,report)=>decodeBinTrack(job,input,signal,report,channel);
+        const decode=(input,report)=>decodeBinTrack(model,input,signal,report,channel);
         try {
-            return await (job.model==="pc-1245" ? decodeOld(decode,pcm,signal,progress) : decode(pcm,progress));
+            return await (format==="OLD" ? decodeOld(decode,pcm,signal,progress) : decode(pcm,progress));
         } catch(e) {
             if (signal.aborted || e.diagnostic) throw e;
             if (!firstError || (e.transferError && firstError.message==="SYNCHRONIZATION_LOST"))
@@ -179,7 +180,7 @@ async function execute(job,signal,progress) {
         if(bin && (!(job.bytes instanceof ArrayBuffer) || !job.bytes.byteLength || !Number.isInteger(startAddress) ||
             startAddress<0 || startAddress+job.bytes.byteLength>65536)) fail("ADDRESS_RANGE");
         if(!bin && (typeof job.text!=="string" || !job.text.trim() || job.text.length>65536)) fail("INVALID_INPUT");
-        const wav=bin ? engine.encodeBin(model,name,startAddress,new Int8Array(job.bytes)) :
+        const wav=bin ? engine.encodeBin(format==="OLD"?oldBinModel:model,name,startAddress,new Int8Array(job.bytes)) :
             engine.encodeBasic(model,name,job.text);
         const meta=bin?{name,startAddress,endAddress:startAddress+job.bytes.byteLength-1,size:job.bytes.byteLength}:{name};
         return {format,meta,...(op==="encode"?{kind:"wav",bytes:sharpWav(wav)}:{})};
@@ -199,7 +200,7 @@ async function execute(job,signal,progress) {
     let result;
     try {
         if (kind==="bin") {
-            result=await decodeBin(job,input,signal,report);
+            result=await decodeBin(job,format,input,signal,report);
         } else if (format==="OLD") {
             result=await decodeOld((pcm,progress)=>decodeBasic(job,pcm,signal,progress),input,signal,report);
         } else {

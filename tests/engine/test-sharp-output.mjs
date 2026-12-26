@@ -29,7 +29,7 @@ const text=`10 PRINT "SUM 1 TO 10"
 90 PRINT "END"
 100 END`;
 const caps=(await run("capabilities")).capabilities;
-assert.equal(caps.length,25);
+assert.equal(caps.length,28);
 const data=Uint8Array.from({length:257},(_,i)=>i);
 for(const {model,kind,format,pcm,inputPcm} of caps){
     assert.deepEqual(pcm.sampleRates,[48000]);
@@ -106,4 +106,4 @@ assert.equal((await probe(shortBin,"auto","sharp")).key,"modern-bin");
 const recoveredBin=await run("decode",{...binJob,file:shortBin,detect:true});
 assert.equal(recoveredBin.meta.startAddress,binJob.startAddress);
 assert.deepEqual(new Uint8Array(recoveredBin.bytes),data);
-console.log("48 kHz output, detection and round trip passed for all 25 SHARP profiles");
+console.log("48 kHz output, detection and round trip passed for all 28 SHARP profiles");

@@ -6,6 +6,7 @@ globalThis.self=globalThis;
 await import("../../build/local/sharp-worker.mjs");
 let jobId=0,last,stop;
 const base={model:"pc-1245",kind:"bin",api:"0.1",vendor:"sharp",channel:"auto"};
+const oldModels=["pc-1245","pc-1250","pc-1251","pc-1255"];
 self.postMessage=m=>{
     last=m;
     if(stop && m.event==="progress")self.onmessage({data:{...base,op:"cancel",jobId}});
@@ -18,10 +19,19 @@ for(const n of [7,8,81]){
     const file=new Blob([fixture(n)]);
     const r=await run(file,"decode",{detect:true});
     assert.equal(r.event,"result",JSON.stringify(r.diagnostics));
-    assert.deepEqual(r.models,["pc-1245"]);
+    assert.deepEqual(r.models,oldModels);
     assert.equal(r.meta.name,"TEST");
     assert.equal(r.meta.endAddress,65535);
     assert.deepEqual(new Uint8Array(r.bytes),Uint8Array.from({length:n},(_,i)=>i));
+}
+const original=new Blob([fixture(8,{tail:"0f"})]);
+for(const model of oldModels){
+    const decoded=await run(original,"decode",{model,detect:true});
+    assert.equal(decoded.event,"result",JSON.stringify(decoded.diagnostics));
+    assert.equal(decoded.model,model);
+    assert.deepEqual(decoded.models,oldModels);
+    assert.equal(decoded.meta.startAddress,65528);
+    assert.deepEqual(new Uint8Array(decoded.bytes),Uint8Array.from({length:8},(_,i)=>i));
 }
 const zeroReserved=await run(new Blob([fixture("8-zero-reserved")]));
 assert.equal(zeroReserved.event,"result",JSON.stringify(zeroReserved.diagnostics));

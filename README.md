@@ -20,7 +20,7 @@ CASIO・SHARPのポケットコンピュータ用プログラムを、カセッ�
 | メーカー | BASIC | マシン語 |
 |---|---|---|
 | CASIO | PB-100・PB-110のSAVE／SAVE A | 対象外 |
-| SHARP | OLD・S1・S2の14機種 | OLD BIN・S1 BINの11機種 |
+| SHARP | OLD・S1・S2の14機種 | OLD BIN・S1 BINの14機種 |
 
 対応は変換機能の範囲です。実機で確認した機種・形式、録音条件、ファイルの互換性は[利用ガイド](docs/guide-ja.md)にまとめています。
 

@@ -11,8 +11,7 @@ Choose **Create WAV** to send a program to a pocket computer, or **Decode WAV** 
 | Brand and models | BASIC | Machine code |
 |---|---|---|
 | CASIO PB-100, PB-110 | SAVE / SAVE A | — |
-| SHARP PC-1245 | OLD | OLD BIN |
-| SHARP PC-1250, PC-1251, PC-1255 | OLD | — |
+| SHARP PC-1245/1250/1251/1255 | OLD | OLD BIN |
 | SHARP PC-1260, PC-1261, PC-1350, PC-1401, PC-1402, PC-1450, PC-1460 | S1 | S1 BIN |
 | SHARP PC-1360, PC-1360K, PC-1470U | S2 | S1 BIN |
 

@@ -4,8 +4,15 @@ const factor=6;
 const rate=8000*factor;
 const amplitude=Math.round(128*0.8);
 
+// The pinned engine uses PC-1245 for the shared OLD BIN cassette format.
+export const oldBinModel="pc-1245";
+
 export function sharpCapabilities(caps){
-    return caps.map(c=>({...c,pcm:{...c.pcm,sampleRates:[rate]}}));
+    const oldBin=caps.find(c=>c.model===oldBinModel && c.kind==="bin");
+    const oldBinAliases=caps
+        .filter(c=>c.kind==="basic" && c.format==="OLD" && !caps.some(bin=>bin.kind==="bin" && bin.model===c.model))
+        .map(c=>({...oldBin,model:c.model}));
+    return [...caps,...oldBinAliases].map(c=>({...c,pcm:{...c.pcm,sampleRates:[rate]}}));
 }
 
 export function sharpWav(wav){
