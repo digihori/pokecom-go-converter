@@ -2,6 +2,12 @@
 
 [入口](README.md) · [製品仕様](product.md) · [共通契約](contract.md) · [CASIO](casio.md) · [SHARP](sharp.md)
 
+## 次回リリースのTODO
+
+- [x] フッターにリリースバージョンを表示する（v1.0.2）。
+
+デプロイ後に、公開サイトのフッター表示がGitHubのリリースタグと一致することを確認する。
+
 ## 共通Webの変更と実機確認（No.25〜28）
 
 SHARPは共通Workerで48 kHz・8 bit・モノラル・振幅80%の矩形波に変換し、ブラウザ再生とダウンロードで同じWAVを使う。利用者がPCのブラウザとFinderの両方からSHARP・CASIOの実機ロード成功を確認。端末別の試験範囲と再現手順は[ローカル試験](local.md)を参照。
