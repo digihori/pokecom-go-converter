@@ -2702,7 +2702,8 @@
           var tmp;
           // Inline function 'kotlin.text.isNotEmpty' call
           if (charSequenceLength(body) > 0) {
-            tmp = isLetterOrDigit(last_0(body));
+            // Keep a keyword after a dollar-suffixed keyword or variable separate.
+            tmp = isLetterOrDigit(last_0(body)) || last_0(body) === _Char___init__impl__6a9atx(36);
           } else {
             tmp = false;
           }
@@ -9231,7 +9232,8 @@
   };
   protoOf(S1SignalDecoder).et = function (pcm, start, tap, unit, sampleRate) {
     var highOffset = 6;
-    var minimumUnits = highOffset + 7 | 0;
+    // The last nibble can have just one stop bit, like the first nibble.
+    var minimumUnits = highOffset + 6 | 0;
     var maximumUnits = highOffset + 10 | 0;
     var tmp0 = numberRangeToNumber(minimumUnits, maximumUnits);
     var tmp$ret$0;

@@ -72,4 +72,38 @@ for(const {model,kind,format,pcm,inputPcm} of caps){
         assert.deepEqual((await run("encode",{...job,text:decoded.text})).bytes,encoded.bytes);
     }
 }
+
+// A tape can keep long stops in the header and use one stop bit per
+// nibble in the body. Remove only redundant stop bits from a valid tape.
+function shortS1Body(bytes,headerBytes){
+    const wav=Buffer.from(bytes);
+    const bitFrames=96;
+    const frameLength=16*bitFrames;
+    const bodyStart=44+32768*6+headerBytes*frameLength;
+    assert.equal((wav.length-bodyStart)%frameLength,0);
+    const parts=[wav.subarray(0,bodyStart)];
+    for(let at=bodyStart;at<wav.length;at+=frameLength)
+        parts.push(wav.subarray(at,at+12*bitFrames));
+    parts.push(Buffer.alloc(4*bitFrames,128));
+    const result=Buffer.concat(parts);
+    result.writeUInt32LE(result.length-8,4);
+    result.writeUInt32LE(result.length-44,40);
+    return new Blob([result]);
+}
+for(const model of ["pc-1401","pc-1450"]){
+    const job={model,kind:"basic",format:"S1",name:"TEST"};
+    const encoded=await run("encode",{...job,text:"10 PRINT STR$ PEEK&4000\n20 END"});
+    const file=shortS1Body(encoded.bytes,10);
+    assert.equal((await probe(file,"auto","sharp")).key,"modern-basic");
+    const decoded=await run("decode",{...job,file,detect:true});
+    assert.match(decoded.text,/STR\$ PEEK/);
+    assert.deepEqual((await run("encode",{...job,text:decoded.text})).bytes,encoded.bytes);
+}
+const binJob={model:"pc-1401",kind:"bin",format:"S1",name:"TEST",startAddress:0x4000};
+const bin=await run("encode",{...binJob,bytes:data.buffer});
+const shortBin=shortS1Body(bin.bytes,19);
+assert.equal((await probe(shortBin,"auto","sharp")).key,"modern-bin");
+const recoveredBin=await run("decode",{...binJob,file:shortBin,detect:true});
+assert.equal(recoveredBin.meta.startAddress,binJob.startAddress);
+assert.deepEqual(new Uint8Array(recoveredBin.bytes),data);
 console.log("48 kHz output, detection and round trip passed for all 25 SHARP profiles");

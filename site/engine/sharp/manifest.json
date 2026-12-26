@@ -4,7 +4,7 @@
   "version": "s3-bin-2",
   "sourceCommit": "829120b4e676f8bfd078563f758900566747cbdd",
   "dirty": false,
-  "localPatch": "Accept zeroed OLD BIN reserved bytes and OLD BASIC transfers ending at F0 without a final checksum",
+  "localPatch": "Accept zeroed OLD BIN reserved bytes and OLD BASIC transfers ending at F0 without a final checksum; accept one S1/S2 stop bit per nibble and keep S1 keywords after a dollar sign separate",
   "entry": "sharp.js",
   "files": [
     {
@@ -13,7 +13,7 @@
     },
     {
       "path": "sharp-s1.js",
-      "sha256": "27a975fc62d9876f1854ceb5aa294c7dfc8c1658719c274d6f041697fd6b78f0"
+      "sha256": "6632de86f85ab912070b385761d361b2519a25db05075a3f32741bb059610468"
     },
     {
       "path": "sharp.js",
